@@ -1,0 +1,431 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   INDEX — global stylesheet. Implements DESIGN.md sections 2, 3, 4, 5, 6.
+   Source of truth: DESIGN.md (locked). Reference by token, never hardcode a hex
+   or an OKLCH literal in a component. The only raw hex in this file is the
+   review-only comment beside each token (DESIGN.md asks these comments be kept).
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── FONT @import — MUST precede every other rule, @import 'tailwindcss' last ──
+   (CSS spec: all @import before any other statement.) DESIGN.md §3.
+   Fraunces FULL build is the ONLY one carrying opsz + wght + SOFT + WONK in one
+   woff2; index.css / wght.css are weight-only and silently ignore those axes. */
+@import '@fontsource-variable/fraunces/full.css';
+/* Space Grotesk — wght only, no italic axis exists */
+@import '@fontsource-variable/space-grotesk/wght.css';
+/* Spline Sans Mono — wght (wght-italic.css only if italic is ever needed) */
+@import '@fontsource-variable/spline-sans-mono/wght.css';
+
+@import 'tailwindcss';
+
+/* ════════════════════════════════════════════════════════════════════════════
+   §2 + §3  DESIGN TOKENS  (all colors OKLCH; hex comment = verified sRGB, review-only)
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: dark;
+
+  /* ── TYPE VOICE TOKENS — reference by token, never hardcode a family ──────── */
+  /* Variable family names ('… Variable') are the @fontsource face names; the
+     variable axes (opsz/SOFT/WONK on Fraunces) only resolve under these names. */
+  --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, Cambria,
+                  'Times New Roman', Times, serif;            /* wordmark, view titles, big numeric readings */
+  --font-ui:      'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif,
+                  system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+                  sans-serif;                                  /* labels, buttons, nav, descriptions */
+  --font-data:    'Spline Sans Mono Variable', 'Spline Sans Mono', ui-monospace,
+                  'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
+                  'Courier New', monospace;                    /* paths, sha256, code, token counts */
+  --num: 'tnum' 1, 'lnum' 1;   /* tabular + lining numerals wherever data appears */
+
+  /* ── SURFACES — warm graphite, very low chroma, never blue (hue ~90) ──────── */
+  --paper-0:      oklch(12.5% 0.006 90);   /* #070605  deepest canvas            */
+  --paper-1:      oklch(16.5% 0.006 90);   /* #0f0e0b  app body / base panel     */
+  --paper-2:      oklch(20.5% 0.007 90);   /* #181714  cards, ledger rows        */
+  --paper-3:      oklch(25.0% 0.008 92);   /* #23221d  raised panel / popover / menu */
+  --line:         oklch(32.0% 0.008 92);   /* #34332e  1px hairline (decorative rule, WCAG 1.4.11 exempt) */
+  --line-strong:  oklch(48.5% 0.010 92);   /* #615f59  meaningful divider / graph rule (3.02:1 vs paper-1) */
+
+  /* ── TEXT — on the paper surfaces ─────────────────────────────────────────── */
+  --ink:    oklch(94.0% 0.004 95);   /* #ecebe8  primary   (16.2:1 on paper-1)   */
+  --muted:  oklch(76.0% 0.006 92);   /* #b2b1ad  secondary (8.99:1 on paper-1)   */
+  --faint:  oklch(62.0% 0.007 92);   /* #878681  tertiary / labels (5.29:1 on paper-1, UI threshold) */
+
+  /* ── BRAND — indigo-violet (hue 274, 111° clear of every verdict) ─────────── */
+  --accent:        oklch(66.0% 0.150 274);  /* #7788ed  link / primary action (6.00:1 on paper-1) */
+  --accent-hover:  oklch(73.0% 0.130 274);  /* #8fa1f9  hover (in-gamut)        */
+  --accent-wash:   oklch(30.0% 0.060 274);  /* #252b4c  subtle fill behind brand chips */
+  --ring:          oklch(72.0% 0.140 274);  /* #8a9cfc  focus ring (7.58:1 vs paper-1, instant) */
+
+  /* ── BRAND GOLD / BRASS — Pro / premium / seal ONLY (never in verdict column) ─ */
+  --gold:       oklch(80.0% 0.110 85);   /* #deb866  lock, PRO pill, wordmark mark (10.25:1 on paper-1) */
+  --gold-wash:  oklch(34.0% 0.050 80);   /* #463518  gold chip fill              */
+
+  /* ── VERDICTS — a reading is red / amber / green / neutral ────────────────── */
+  /* RED — danger / fail (hue 25). Data-model VerdictLevel key: "red". */
+  --red:        oklch(69.0% 0.175 25);   /* #f56762  solid fg (6.43:1 on paper-1) */
+  --red-line:   oklch(53.0% 0.150 25);   /* #b2403d  border   (3.40:1 vs paper-1) */
+  --red-wash:   oklch(28.5% 0.075 25);   /* #491816  bg tint  (red on it = 4.91:1) */
+
+  /* AMBER — warn / review (hue 70). Data-model VerdictLevel key: "yellow". */
+  --amber:      oklch(80.0% 0.150 70);   /* #faab3f  solid fg (10.08:1 on paper-1) */
+  --amber-line: oklch(62.0% 0.130 70);   /* #b77610  border   (5.16:1 vs paper-1) */
+  --amber-wash: oklch(32.0% 0.060 65);   /* #482c0d  bg tint  (amber on it = 6.68:1) */
+
+  /* GREEN — pass / safe (hue 150). Data-model VerdictLevel key: "green". */
+  --green:      oklch(76.0% 0.140 150);  /* #68ca80  solid fg (9.51:1 on paper-1) */
+  --green-line: oklch(58.0% 0.115 150);  /* #418d55  border   (4.75:1 vs paper-1) */
+  --green-wash: oklch(30.0% 0.060 150);  /* #14361d  bg tint  (green on it = 6.57:1) */
+
+  /* NEUTRAL — not-scanned / no reading (low-chroma, hue 250 = "absence of signal").
+     Data-model VerdictLevel key: "not-scanned". */
+  --neutral:      oklch(72.0% 0.012 250); /* #9fa5ac  solid fg (7.77:1 on paper-1) */
+  --neutral-line: oklch(50.0% 0.012 250); /* #5e646a  border   (3.22:1 vs paper-1) */
+  --neutral-wash: oklch(28.0% 0.012 250); /* #25292f  bg tint  (neutral on it = 5.88:1) */
+
+  /* ── AGENT IDENTITY DOTS — 6 to 8px provenance markers only, never fills/text.
+     Keys match the real agent ids in src-tauri agents/registry.rs and
+     src/lib/types/index.ts AGENT_COLORS. Gated by mutual ΔEok >= 0.10 and >= 0.13
+     versus brand --accent and --neutral (DESIGN.md §2 contrast spec), all >= 3:1
+     on paper-2. agentColor() fallback for an unknown id = --neutral.
+     The cool blues are re-spaced and stratified by lightness so none reads as the
+     brand mark or as the not-scanned neutral: codex light cyan, factory-droid pale
+     steel-cyan, opencode mid azure, github-copilot deep blue. */
+  --agent-claude-code:    oklch(70.0% 0.140 40);   /* #e67d58  warm orange        */
+  --agent-cursor:         oklch(77.0% 0.140 310);  /* #d09af7  violet (lighter/pinker than brand) */
+  --agent-windsurf:       oklch(75.5% 0.135 182);  /* #02cbb6  teal               */
+  --agent-github-copilot: oklch(52.0% 0.100 248);  /* #346d9f  deep blue (low L, clear of brand 274) */
+  --agent-codex:          oklch(84.0% 0.130 212);  /* #46e1fc  light cyan         */
+  --agent-gemini-cli:     oklch(84.5% 0.060 100);  /* #d5cea1  pale olive         */
+  --agent-cline:          oklch(66.0% 0.150 331);  /* #c56dbc  magenta            */
+  --agent-continue:       oklch(64.0% 0.117 154);  /* #4aa16b  sea green          */
+  --agent-opencode:       oklch(74.0% 0.147 230);  /* #04baf5  azure              */
+  --agent-goose:          oklch(76.0% 0.130 126);  /* #9cc060  lime               */
+  --agent-amp:            oklch(75.5% 0.145 356);  /* #f686b2  rose               */
+  --agent-factory-droid:  oklch(91.0% 0.050 230);  /* #c0e8fd  pale steel-cyan (off neutral 250) */
+
+  /* ── RADIUS — small by default (instrument feel) ──────────────────────────── */
+  --r-1: 2px;  --r-2: 4px;  --r-3: 6px;  --r-4: 10px;
+
+  /* ── SPACING — strict 4pt scale with semantic names ───────────────────────── */
+  --space-hair: 2px;   --space-tight: 4px;  --space-snug: 8px;   --space-base: 12px;
+  --space-roomy: 16px; --space-wide: 24px;  --space-section: 32px; --space-bay: 48px;
+
+  /* ── ELEVATION — layered hairlines + minimal shadow, never heavy blur ─────── */
+  --shadow-1: 0 1px 0 0 oklch(0% 0 0 / 0.30);                              /* hairline lift (cards) */
+  --shadow-2: 0 1px 0 0 oklch(0% 0 0 / 0.35), 0 4px 12px -4px oklch(0% 0 0 / 0.45); /* popover / menu */
+  --shadow-3: 0 1px 0 0 oklch(0% 0 0 / 0.40), 0 8px 24px -6px oklch(0% 0 0 / 0.55); /* modal / overlay */
+
+  /* ── MOTION — fast, purposeful, transform/opacity only ────────────────────── */
+  --dur-1: 80ms;   /* state flips: hover, dot, tick */
+  --dur-2: 140ms;  /* default UI transition         */
+  --dur-3: 220ms;  /* panel/overlay entrance        */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);     /* enter / settle      */
+  --ease-exit:     cubic-bezier(0.4, 0, 1, 1);     /* leave               */
+  --ease-snap:     cubic-bezier(0.3, 0, 0.1, 1);   /* instrument tick     */
+
+  /* ── LAYOUT ───────────────────────────────────────────────────────────────── */
+  --page-x: 24px;     /* shared horizontal gutter (header, tab bar, every view align to one edge) */
+  --measure: 74ch;    /* caps prose width; data (tables, artifact grid) is free to use full width */
+  --lh: 24px;         /* ledger row height + graph-paper ruling pitch */
+
+  /* ── TYPE SCALE — rem at 16px root; names are roles, not pixel values (§3) ─── */
+  --text-wordmark: 1.5rem;   --lh-wordmark: 1.1;   /* 24px  Fraunces, tracking 0.06em */
+  --text-display:  2.5rem;   --lh-display:  1.05;  /* 40px  big numeric reading, Fraunces opsz ~96 */
+  --text-title:    1.5rem;   --lh-title:    1.2;   /* 24px  view title, Fraunces opsz ~36 */
+  --text-section:  1.125rem; --lh-section:  1.25;  /* 18px  section header, Fraunces or Space Grotesk */
+  --text-lede:     1rem;     --lh-lede:     1.55;  /* 16px  intro prose, Space Grotesk, capped at --measure */
+  --text-body:     0.875rem; --lh-body:     1.5;   /* 14px  default body / description, Space Grotesk */
+  --text-label:    0.75rem;  --lh-label:    1.2;   /* 12px  UI label / nav, Space Grotesk, tracking 0.02em */
+  --text-data:     0.8125rem;--lh-data:     1.45;  /* 13px  paths / hashes / counts, Spline Sans Mono */
+  --text-code:     0.8125rem;--lh-code:     1.55;  /* 13px  code snippet block, Spline Sans Mono */
+  --text-micro:    0.6875rem;--lh-micro:    1.2;   /* 11px  unit suffixes (tok, ms, %), call-number captions */
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   §4  BASE LAYER
+   ════════════════════════════════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--paper-1);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  font-optical-sizing: auto;
+  /* Body default numerals normal; tabular comes from .tnum where data lives (§3, §5.6). */
+  font-variant-numeric: normal;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   §4  REDUCED MOTION — transform/opacity only; the graph-paper ruling (device 5.2)
+   is decorative texture and is also disabled here.
+   ════════════════════════════════════════════════════════════════════════════ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* graph-paper ruling (device 5.2) is also disabled here: it is decorative texture */
+  .field-ruling::before { display: none; }
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   GLOBAL UTILITY CLASSES — the shared primitives the next wave applies by class
+   name. Built once here, faithful to §5 devices and §6 contracts. Token-only:
+   no raw hex outside the :root review comments, none of the §8 forbidden hexes.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── §5.1  Ledger hairline ruling ─────────────────────────────────────────────
+   1px hairlines from the ink ramp. .rule = faintest row rule; .rule-strong =
+   header / meaningful divider; .rule-double = the accountant's close-a-column
+   move (a second 1px line 3px below, drawn transform-free via box-shadow). */
+.rule        { border-bottom: 1px solid var(--line); }
+.rule-strong { border-bottom: 1px solid var(--line-strong); }
+.rule-double {                                       /* close a column, accountant-style */
+  border-bottom: 1px solid var(--line-strong);
+  box-shadow: 0 3px 0 -2px var(--line-strong);       /* second line 3px below, transform-free */
+}
+
+/* ── §5.2  Graph-paper field ruling (very low contrast) ───────────────────────
+   Near-subliminal seismograph texture: horizontal lines every --lh on a ::before
+   layer at low opacity, never under text (z-index), disabled under reduced-motion
+   (in the block above). The content sits above the ruling at z-index 1. */
+.field-ruling { position: relative; }
+.field-ruling::before {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background-image: repeating-linear-gradient(
+    to bottom, transparent 0, transparent calc(var(--lh) - 1px),
+    var(--line) calc(var(--lh) - 1px), var(--line) var(--lh));
+  opacity: 0.10;            /* HARD CAP 0.12 — never raise (DESIGN.md §5.2) */
+}
+.field-ruling > * { position: relative; z-index: 1; }
+
+/* ── §5.6  Tabular figures ────────────────────────────────────────────────────
+   Every number that can be compared or summed: tabular + lining numerals. */
+.tnum { font-variant-numeric: tabular-nums lining-nums; font-feature-settings: var(--num); }
+
+/* ── §6.2  Panel / Card ───────────────────────────────────────────────────────
+   .panel = recessed container (paper-2 + hairline + r-3); .card adds resting
+   padding + --shadow-1 hairline lift. Hover firms the border to --line-strong
+   with no lift (elevation is hairlines, not blur). Selected gains a stronger
+   border; the corner registration marks (§5.5) are added by the view wave. */
+.panel {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+}
+.card {
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  padding: var(--space-roomy);
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--dur-2) var(--ease-standard);
+}
+.card:hover           { border-color: var(--line-strong); }   /* firm border, no lift */
+.card.is-selected     { border-color: var(--line-strong); }   /* registration marks added by view */
+
+/* ── §6.1  Button (primary / ghost / danger) ──────────────────────────────────
+   --r-2 rect (NO pill radius), Space Grotesk --text-label weight 540, padding
+   --space-snug --space-base, transform/opacity motion only. Disabled per §6
+   contract: opacity 0.45, not-allowed, no hover response. */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-snug);
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  font-weight: 540;
+  line-height: var(--lh-label);
+  letter-spacing: 0.02em;
+  padding: var(--space-snug) var(--space-base);
+  border-radius: var(--r-2);                         /* NO pill radius */
+  border: 1px solid transparent;
+  color: var(--ink);
+  background: transparent;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color var(--dur-2) var(--ease-standard),
+              border-color var(--dur-2) var(--ease-standard),
+              transform var(--dur-1) var(--ease-snap);
+}
+.btn:active                       { transform: translateY(1px); }
+.btn[disabled], .btn:disabled,
+.btn[aria-disabled='true']        { opacity: 0.45; cursor: not-allowed; }
+.btn[disabled]:hover, .btn:disabled:hover,
+.btn[aria-disabled='true']:hover  { background: transparent; border-color: transparent; }
+
+/* Primary — the one brand action on a view: accent line + accent-wash fill. */
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+  color: var(--ink);
+}
+.btn-primary:not([disabled]):not(:disabled):hover {
+  border-color: var(--accent-hover);
+  background: color-mix(in oklch, var(--accent-wash) 70%, var(--accent-hover) 30%);
+}
+
+/* Ghost — the default action: transparent fill, hairline, fills paper-2 on hover. */
+.btn-ghost {
+  border-color: var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+.btn-ghost:not([disabled]):not(:disabled):hover {
+  background: var(--paper-2);
+  border-color: var(--line-strong);
+}
+
+/* Danger — destructive confirms only (never a non-destructive primary). */
+.btn-danger {
+  border-color: var(--red-line);
+  background: var(--red-wash);
+  color: var(--red);
+}
+.btn-danger:not([disabled]):not(:disabled):hover {
+  border-color: var(--red);
+}
+
+/* Shared focus-visible for buttons (§6: 0ms --ring outline, never a color swap). */
+.btn:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── §6.4  Chip / filter ──────────────────────────────────────────────────────
+   --r-2 rect (NOT a capsule), Space Grotesk --text-label, hairline, paper-2 fill.
+   A verdict filter chip uses its hue only on dot + text, never as a fill.
+   Selected adds --accent line + --accent-wash fill. */
+.chip {
+  display: inline-flex; align-items: center; gap: var(--space-snug);
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.02em;
+  padding: var(--space-tight) var(--space-snug);
+  border-radius: var(--r-2);                         /* rect, not capsule */
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color var(--dur-2) var(--ease-standard),
+              border-color var(--dur-2) var(--ease-standard);
+}
+.chip:not([disabled]):not(:disabled):hover { border-color: var(--line-strong); }
+.chip--selected {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.chip[disabled], .chip:disabled,
+.chip[aria-disabled='true'] { opacity: 0.45; cursor: not-allowed; }
+.chip:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ── §6.5  Field / Input / Select / Textarea ──────────────────────────────────
+   Recessed paper-1 field on a paper-2 panel, hairline, --r-2, --font-ui value,
+   --faint placeholder. .field--data switches the value to --font-data (paths,
+   hashes, token budgets). States per the §6.5 contract. */
+.field {
+  display: block;
+  width: 100%;
+  font-family: var(--font-ui);
+  font-size: var(--text-body);
+  line-height: var(--lh-body);
+  color: var(--ink);
+  background: var(--paper-1);                         /* recessed against paper-2 panel */
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  padding: var(--space-snug) var(--space-base);
+  transition: border-color var(--dur-2) var(--ease-standard);
+}
+.field::placeholder { color: var(--faint); }
+.field:not([disabled]):not(:disabled):hover { border-color: var(--line-strong); }
+.field:focus-visible {
+  border-color: var(--accent);                       /* active == focus */
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.field[disabled], .field:disabled {
+  opacity: 0.45; cursor: not-allowed;
+  background: var(--paper-1);                         /* unchanged surface, no caret */
+}
+.field--error   { border-color: var(--red-line); }   /* paired with aria-invalid + a --red --text-micro message */
+.field--success { border-color: var(--green-line); } /* only when confirmation is meaningful, never by default */
+.field--data    { font-family: var(--font-data); }   /* path / hash / token-budget value voice */
+
+/* ── §6  Global focus-visible + outline reset ─────────────────────────────────
+   Every interactive element gets the instant --ring outline at >= 3:1; reset the
+   UA default outline so we control the affordance. :where() keeps specificity 0
+   so a component can still override intentionally. */
+:where(a, button, [tabindex], input, select, textarea) { outline: none; }
+:where(a, button, [tabindex], input, select, textarea):focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/* ── §5.5 + §6.6  Tab (pillar nav) ────────────────────────────────────────────
+   --text-label Space Grotesk, --muted at rest, --ink active. The active tab
+   carries the index-tab bracket: a 2px --accent stroke on its leading edge via a
+   ::before pseudo-element, NOT a filled background. The bracket animates with
+   transform over --dur-2 --ease-standard. */
+.tab {
+  position: relative;
+  display: inline-flex; align-items: center;
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.02em;
+  padding: var(--space-snug) var(--space-base);
+  color: var(--muted);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: color var(--dur-2) var(--ease-standard);
+}
+.tab:not(.tab--active):hover { color: var(--ink); }   /* hover firms text, no indicator */
+.tab--active { color: var(--ink); }
+.tab--active::before {                                 /* index-tab bracket, leading edge */
+  content: ''; position: absolute; left: 0; top: 50%;
+  width: 2px; height: 60%;
+  transform: translateY(-50%);
+  background: var(--accent);                           /* stroke, never a filled pill */
+  transition: transform var(--dur-2) var(--ease-standard);
+}
+.tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+/* ── §5.5  Bracket corner-registration helper (cheap version) ──────────────────
+   Two 1px strokes meeting at a right angle on the top-leading corner of a focused
+   reading panel, 8px each, inset 6px. Strokes only, never filled, true right
+   angle. A view adds .bracket-corner to a positioned container. */
+.bracket-corner { position: relative; }
+.bracket-corner::before {
+  content: ''; position: absolute; top: 6px; left: 6px;
+  width: 8px; height: 8px;
+  border-top: 1px solid var(--accent);
+  border-left: 1px solid var(--accent);                /* right-angle corner bracket, strokes only */
+  pointer-events: none;
+}
+
+/* ── §2  Agent-identity dot map ────────────────────────────────────────────────
+   Provenance markers only (6 to 8px), never fills or text. A [data-agent='…']
+   attribute resolves the dot color straight from the locked --agent-* token, so a
+   component sets the agent id (data-agent) and never hardcodes a hex (§2: reference
+   by token, never hardcode a hex in a component). Keys match the agent ids in
+   src-tauri agents/registry.rs and AGENT_COLORS; an unknown id falls back to the
+   not-scanned --neutral token. */
+[data-agent]                        { background: var(--neutral); }   /* unknown id -> not-scanned neutral */
+[data-agent='claude-code']          { background: var(--agent-claude-code); }
+[data-agent='cursor']               { background: var(--agent-cursor); }
+[data-agent='windsurf']             { background: var(--agent-windsurf); }
+[data-agent='github-copilot']       { background: var(--agent-github-copilot); }
+[data-agent='codex']                { background: var(--agent-codex); }
+[data-agent='gemini-cli']           { background: var(--agent-gemini-cli); }
+[data-agent='cline']                { background: var(--agent-cline); }
+[data-agent='continue']             { background: var(--agent-continue); }
+[data-agent='opencode']             { background: var(--agent-opencode); }
+[data-agent='goose']                { background: var(--agent-goose); }
+[data-agent='amp']                  { background: var(--agent-amp); }
+[data-agent='factory-droid']        { background: var(--agent-factory-droid); }

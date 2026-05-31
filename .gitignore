@@ -1,0 +1,26 @@
+# Dependencies
+node_modules
+
+# Build output
+/build
+/.svelte-kit
+/package
+src-tauri/target
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+*.swp
+*.swo
