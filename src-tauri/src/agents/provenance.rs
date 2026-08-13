@@ -63,10 +63,11 @@ mod tests {
     use crate::models::security::{Finding, FindingCategory, Severity};
 
     fn meta() -> ArtifactMetadata {
-        let mut m = ArtifactMetadata::default();
-        m.author = Some("ada".to_string());
-        m.repository_url = Some("https://github.com/ada/skills".to_string());
-        m
+        ArtifactMetadata {
+            author: Some("ada".to_string()),
+            repository_url: Some("https://github.com/ada/skills".to_string()),
+            ..ArtifactMetadata::default()
+        }
     }
 
     fn malicious_finding() -> Finding {
@@ -82,9 +83,7 @@ mod tests {
 
     #[test]
     fn plugin_cache_path_yields_marketplace() {
-        let path = Path::new(
-            "/home/ada/.claude/plugins/cache/acme-market/some-skill/SKILL.md",
-        );
+        let path = Path::new("/home/ada/.claude/plugins/cache/acme-market/some-skill/SKILL.md");
         let p = detect(path, &meta(), &[]);
         assert_eq!(p.marketplace.as_deref(), Some("acme-market"));
         assert_eq!(p.author.as_deref(), Some("ada"));

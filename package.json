@@ -1,12 +1,27 @@
 {
   "name": "index",
-  "version": "0.1.0",
+  "version": "0.2.0",
+  "description": "Lokale Governance und Risikoklassifizierung für Skills, Regeln und Konfigurationen von KI-Agenten.",
+  "author": "Ahmad Othman Ammar Adi",
+  "license": "MPL-2.0",
+  "homepage": "https://github.com/OthmanAdi/index#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/OthmanAdi/index.git"
+  },
+  "bugs": {
+    "url": "https://github.com/OthmanAdi/index/issues"
+  },
   "type": "module",
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "tauri": "tauri",
+    "tauri": "node scripts/release/build-provenance.mjs tauri",
+    "tauri:build": "node scripts/release/build-provenance.mjs build",
+    "provenance:check": "node scripts/release/build-provenance.mjs scan",
+    "test:release": "node --test scripts/release/test/*.test.mjs",
+    "test:provenance": "node --test scripts/release/test/build-provenance.test.mjs",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
@@ -19,7 +34,7 @@
   },
   "devDependencies": {
     "@sveltejs/adapter-static": "^3.0.10",
-    "@sveltejs/kit": "^2.55.0",
+    "@sveltejs/kit": "^2.70.2",
     "@sveltejs/vite-plugin-svelte": "^6.2.1",
     "@tailwindcss/vite": "^4.2.2",
     "@tauri-apps/cli": "^2.10.1",
@@ -27,6 +42,12 @@
     "svelte-check": "^4.4.6",
     "tailwindcss": "^4.2.2",
     "typescript": "^5.6.3",
-    "vite": "^6.4.1"
+    "vite": "^6.4.3"
+  },
+  "pnpm": {
+    "overrides": {
+      "cookie": "0.7.2",
+      "postcss": "8.5.25"
+    }
   }
 }

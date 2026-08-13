@@ -1,41 +1,55 @@
 name: CI
 
 on:
-  pull_request:
   push:
-    branches:
-      - main
-      - master
+    branches: [master, main]
+  pull_request:
+
+permissions:
+  contents: read
 
 jobs:
-  validate:
-    runs-on: ubuntu-22.04
-    name: Validate
+  windows-x64:
+    name: Windows x64 checks
+    runs-on: windows-latest
+    timeout-minutes: 45
 
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
 
-      - uses: dtolnay/rust-toolchain@stable
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.13.1
 
-      - name: Install Linux dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
-
-      - name: Setup Node.js
+      - name: Install Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: 22
+          cache: pnpm
 
-      - uses: pnpm/action-setup@v4
-        with:
-          version: 10
+      - name: Select stable Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
 
-      - name: Install frontend dependencies
+      - name: Install locked dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Svelte type checks
+      - name: Check public export allowlist
+        shell: pwsh
+        run: ./scripts/public-export/Export-PublicSource.ps1 -ValidateOnly
+
+      - name: Check Svelte and TypeScript
         run: pnpm check
 
-      - name: Rust tests
-        run: cd src-tauri && cargo test --locked
+      - name: Test release contracts
+        run: pnpm test:release
+
+      - name: Build static frontend
+        run: pnpm build
+
+      - name: Test Rust core
+        run: node scripts/release/build-provenance.mjs cargo test --manifest-path src-tauri/Cargo.toml --locked

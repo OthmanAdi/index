@@ -1,8 +1,7 @@
-// @agent-context: the app shell store (Svelte 5 runes singleton). The free edition
-// is TRUST-only, so the store holds just the active tab. There is no entitlement
-// concept here: Govern, Precision, and Observe ship in INDEX Pro, not this build.
+// @agent-context: the app shell store (Svelte 5 runes singleton). Every pillar is
+// available immediately; the shell only tracks the active tab.
 
-export type Tab = 'trust';
+export type Tab = 'trust' | 'govern' | 'precision' | 'observe';
 
 class AppStore {
   tab = $state<Tab>('trust');

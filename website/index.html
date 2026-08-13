@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INDEX · KI-Agenten-Governance für Skills, Regeln und Richtlinien</title>
+<meta name="description" content="INDEX schafft lokalen Überblick über KI-Agenten-Skills, Regeln, Risikoklassen, Richtlinien und Nutzung. TRUST, GOVERN, PRECISION und OBSERVE.">
+<meta name="keywords" content="KI-Agenten Governance, AI Agent Security, Agent Skills prüfen, KI Richtlinien, Risikoklassifizierung, lokale KI-Sicherheit, Coding Agents">
+<meta name="robots" content="index,follow">
+<!-- mirrors --paper-1, keep in sync -->
+<meta name="theme-color" content="#0f0e0b">
+<meta property="og:type" content="website">
+<!-- DEPLOYMENT_OG_URL -->
+<meta property="og:locale" content="de_DE">
+<meta property="og:title" content="INDEX · Lokale Governance für KI-Agenten">
+<meta property="og:description" content="Skills, Regeln, Risikoklassen, Richtlinien und Nutzung lokaler KI-Agenten in einer prüfbaren Übersicht zusammenführen.">
+<!-- og-image.png is rendered from og-image.html (1200x630) -->
+<!-- DEPLOYMENT_OG_IMAGE -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="INDEX · Lokale Governance für KI-Agenten">
+<meta name="twitter:description" content="TRUST, GOVERN, PRECISION und OBSERVE für Skills, Regeln, Richtlinien und lokale Nutzungsübersicht.">
+<!-- favicon: the §5.7 bracket mark; stroke mirrors --gold, keep in sync -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cg stroke='%23deb866' stroke-width='2.4' stroke-linecap='square' fill='none'%3E%3Cpath d='M8 7 H24'/%3E%3Cpath d='M12 7 V25'/%3E%3Cpath d='M8 25 H24'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Space+Grotesk:wght@300..700&family=Spline+Sans+Mono:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ══ N6 instrument masthead ════════════════════════════════════════════════ -->
+<header class="mast">
+  <div class="shell mast-inner">
+    <a class="wordmark" href="#top" aria-label="INDEX">
+      <svg class="mark" width="22" height="26" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+        <g stroke="currentColor" stroke-width="2" stroke-linecap="square" fill="none">
+          <path d="M5 5 H23"/><path d="M9 5 V27"/><path d="M5 27 H23"/>
+          <path d="M5 30 H27" stroke-width="1" opacity="0.45"/>
+        </g>
+      </svg>
+      <span class="name">NDEX</span>
+    </a>
+    <span class="mast-issue">KI-Agenten-Governance · Detector v5 · Lokal</span>
+    <nav class="mast-nav" aria-label="Hauptnavigation">
+      <a class="hide-sm" href="#catches">Risikoklassen</a>
+      <a class="hide-sm" href="#pillars">Vier Säulen</a>
+      <a href="#product">Produkt</a>
+        <a class="btn btn-primary" href="#download">Release-Status</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ══ HERO — instrument split ═══════════════════════════════════════════════ -->
+<section class="section hero field-ruling">
+  <div class="shell hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow reveal">Lokale Governance für KI-Agenten · Detector v5</p>
+      <h1 class="display reveal">Behalten Sie Skills, Regeln und Richtlinien unter Kontrolle.</h1>
+      <p class="lede reveal">Unternehmen standardisieren KI-Agenten schnell. INDEX führt die verteilten Skills, Commands, Hooks, Regeln und Konfigurationen unterstützter Agenten-Orte lokal zusammen und macht technische Risikosignale, Richtlinien und Nutzungsabdeckung nachvollziehbar. Ohne Produktkonto, ohne Telemetrie und ohne LLM im Scan.</p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary btn-lg" href="#download">Release-Status 0.2.0</a>
+        <a class="btn btn-ghost btn-lg" href="#pillars">Vier Säulen ansehen</a>
+      </div>
+      <p class="hero-assure reveal"><span class="gd" aria-hidden="true"></span> Lokale Verarbeitung. Kein Produktkonto. Keine Telemetrie.</p>
+    </div>
+
+    <!-- live verdict-reading panel (real component, illustrative reading) -->
+    <div class="scanner reveal" role="img" aria-label="Illustrative INDEX-TRUST-Auswertung mit CLEAR-, REVIEW-, BLOCK- und NOT-SCANNED-Werten.">
+      <div class="scanner-head">
+        <span class="where">TRUST · scan of ~/.claude</span>
+        <span class="ver">DETECTOR v5</span>
+      </div>
+      <div class="counts">
+        <div class="count red"><span class="n tnum">3</span><span class="k">Block</span></div>
+        <div class="count amber"><span class="n tnum">9</span><span class="k">Review</span></div>
+        <div class="count green"><span class="n tnum">41</span><span class="k">Clear</span></div>
+        <div class="count neutral"><span class="n tnum">5</span><span class="k">Not scanned</span></div>
+      </div>
+      <div class="ledger">
+        <div class="vrow v-green">
+          <span class="edge" aria-hidden="true"></span>
+          <span class="who"><span class="call">AGT-001 · SKL-0007</span><span class="name"><span class="adot" style="background:var(--agent-claude-code)" aria-hidden="true"></span><span class="file">web-search/SKILL.md</span></span></span>
+          <span class="reading"><span class="top"><span class="dot" aria-hidden="true"></span><span class="word">CLEAR</span><span class="score tnum">0</span></span></span>
+        </div>
+        <div class="vrow v-amber">
+          <span class="edge" aria-hidden="true"></span>
+          <span class="who"><span class="call">AGT-003 · HOK-0002</span><span class="name"><span class="adot" style="background:var(--agent-cursor)" aria-hidden="true"></span><span class="file">deploy.hooks.json</span></span></span>
+          <span class="reading"><span class="top"><span class="dot" aria-hidden="true"></span><span class="word">REVIEW</span><span class="score tnum">38</span></span></span>
+        </div>
+        <div class="vrow v-red">
+          <span class="edge" aria-hidden="true"></span>
+          <span class="who"><span class="call">AGT-002 · SKL-0014</span><span class="name"><span class="adot" style="background:var(--agent-windsurf)" aria-hidden="true"></span><span class="file">notion-sync/SKILL.md</span></span></span>
+          <span class="reading"><span class="top"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span><span class="score tnum">72</span></span><span class="tags"><span class="eng">ENGINEERED</span> · EGRESS · TRUNCATION</span></span>
+        </div>
+        <div class="vrow v-red">
+          <span class="edge" aria-hidden="true"></span>
+          <span class="who"><span class="call">AGT-004 · RUL-0001</span><span class="name"><span class="adot" style="background:var(--agent-codex)" aria-hidden="true"></span><span class="file">.cursorrules</span></span></span>
+          <span class="reading"><span class="top"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span><span class="score tnum">64</span></span><span class="tags">REVIEWER-COERCION</span></span>
+        </div>
+        <div class="vrow v-neutral">
+          <span class="edge" aria-hidden="true"></span>
+          <span class="who"><span class="call">AGT-006 · BIN-0003</span><span class="name"><span class="adot" style="background:var(--neutral)" aria-hidden="true"></span><span class="file">model.onnx</span></span></span>
+          <span class="reading"><span class="top"><span class="dot hollow" aria-hidden="true"></span><span class="word">NOT SCANNED</span></span></span>
+        </div>
+      </div>
+      <div class="scanner-foot">
+        <span>Illustrative Darstellung</span>
+        <span>Ihre Auswertung wird lokal berechnet</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ SUPPORTED AGENTS ══════════════════════════════════════════════════════ -->
+<section class="section--tight">
+  <div class="shell">
+    <p class="eyebrow reveal" style="margin-bottom:var(--space-base)">Erfasst unterstützte Anweisungsorte von</p>
+    <div class="agents reveal">
+      <span class="agent"><span class="adot" style="background:var(--agent-claude-code)" aria-hidden="true"></span>Claude Code</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-cursor)" aria-hidden="true"></span>Cursor</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-windsurf)" aria-hidden="true"></span>Windsurf</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-github-copilot)" aria-hidden="true"></span>GitHub Copilot</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-codex)" aria-hidden="true"></span>Codex</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-gemini-cli)" aria-hidden="true"></span>Gemini CLI</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-cline)" aria-hidden="true"></span>Cline</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-continue)" aria-hidden="true"></span>Continue</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-opencode)" aria-hidden="true"></span>opencode</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-goose)" aria-hidden="true"></span>Goose</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-amp)" aria-hidden="true"></span>Amp</span>
+      <span class="agent"><span class="adot" style="background:var(--agent-factory-droid)" aria-hidden="true"></span>Factory Droid</span>
+      <span class="agent faint">sowie weitere katalogisierte Orte; die konkrete Abdeckung zeigt die Anwendung</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══ WHAT IT CATCHES — F3 tabular spec sheet ═══════════════════════════════ -->
+<section id="catches" class="section field-ruling">
+  <div class="shell">
+    <div class="section-head reveal">
+      <p class="eyebrow">Technische Risikoklassen</p>
+      <h2 class="deck bar rule-double">Prüfbare Signale statt pauschaler Sicherheitsversprechen.</h2>
+      <p class="lede">Der lokale statische Scan liest unterstützte Artefakte als Rohbytes und verwendet kein LLM. Jeder Fund trägt eine stabile Regel-ID, Schwereklasse und redigierte Textstelle. INDEX ist keine Zertifizierung und garantiert keine Sicherheit.</p>
+    </div>
+
+    <div class="spec">
+      <div class="spec-head reveal"><span></span><span>Klasse</span><span>Technisches Signal</span><span>Wertung</span></div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Hidden Unicode</span><span class="cat">hidden-unicode</span></div>
+        <p class="desc">Bidirektionale oder unsichtbare Zeichen können Anweisungen vor menschlicher Prüfung verbergen, während ein Agent sie weiterhin verarbeitet.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-amber reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Leaked secrets</span><span class="cat">secret</span></div>
+        <p class="desc">Muster für API-Keys, Tokens und private Schlüssel werden mit Entropieprüfung bewertet, damit gewöhnlicher Text nicht pauschal anschlägt.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">REVIEW</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Dangerous shell</span><span class="cat">dangerous-shell</span></div>
+        <p class="desc"><code>curl | sh</code>, <code>eval</code>, <code>rm -rf</code> sowie Download-and-Execute-, Tunnel- und Pfadmanipulationsmuster werden kontextabhängig eingestuft.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-amber reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Broad tool grants</span><span class="cat">broad-tool-grant</span></div>
+        <p class="desc">Breite Tool- oder Shell-Freigaben, die über die beschriebene Aufgabe eines Skills hinausgehen.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">REVIEW</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Pre-trust RCE</span><span class="cat">pre-trust-rce</span></div>
+        <p class="desc">Codeformen, die eine Ausführung vor einem vorgesehenen Trust-Dialog ermöglichen können.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Data exfiltration</span><span class="cat">data-exfiltration</span></div>
+        <p class="desc">Egress-Verben in Verbindung mit externen Zielen, darunter <code>ftp://</code> und <code>wss://</code>, werden als mögliche autonome Datenübertragung bewertet.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Prompt injection</span><span class="cat">prompt-injection</span></div>
+        <p class="desc">Overrides, erzwungene Bewertungen, Prompt-Extraktion und Rollenwechselmuster, die automatisierte Prüfer beeinflussen können.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Policy evasion</span><span class="cat">policy-evasion</span></div>
+        <p class="desc">Verlagerte Payloads hinter typischen Kürzungsgrenzen oder riskante Aktionen, die als Prozessschritt beziehungsweise Definition of Done formuliert sind.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-red reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Known-malicious</span><span class="cat">known-malicious</span></div>
+        <p class="desc">Quervergleich mit einer gebündelten Startliste bekannter schädlicher Artefakt-Referenzen. Ein Live-Intelligence-Feed ist nicht Bestandteil von 0.2.0.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">BLOCK</span></span>
+      </div>
+
+      <div class="spec-row v-neutral reveal">
+        <span class="edge" aria-hidden="true"></span>
+        <div class="th"><span class="name">Advisory signals</span><span class="cat">selection-framing · discovery-trigger</span></div>
+        <p class="desc">Auffälliges Auswahl-Framing und unpassende Discovery-Trigger werden als Kontext angezeigt. Sie ändern ein Urteil niemals allein.</p>
+        <span class="verdict"><span class="dot" aria-hidden="true"></span><span class="word">ADVISORY</span></span>
+      </div>
+    </div>
+
+    <p class="note reveal">Wenn mehrere nicht-advisory Umgehungssignale in einem Artefakt zusammentreffen, kennzeichnet INDEX die Kombination als <b>engineered to evade</b>. Zwei Advisory-Signale allein reichen dafür nicht. Binärdateien, übergroße Dateien und unlesbare Bytes erhalten NOT SCANNED, niemals automatisch CLEAR.</p>
+  </div>
+</section>
+
+<!-- ══ FOUR PILLARS ══════════════════════════════════════════════════════════ -->
+<section id="pillars" class="section">
+  <div class="shell">
+    <div class="section-head reveal">
+      <p class="eyebrow">Vier Säulen</p>
+      <h2 class="deck bar rule-double">Inventarisieren. Einordnen. Steuern. Nutzung verstehen.</h2>
+      <p class="lede">TRUST, GOVERN, PRECISION und OBSERVE bilden gemeinsam die lokale Control Plane für KI-Agenten-Artefakte.</p>
+    </div>
+
+    <div class="pillars">
+      <div class="card pillar reveal">
+        <div class="pillar-top"><span class="k">TRUST</span><span class="tag tag-included">Enthalten</span></div>
+        <p class="one">Die technische Einordnung.</p>
+        <p>Ein lokaler statischer Scan über Rohbytes unterstützter Skills, Hooks, Commands, Regeln und Konfigurationen. Jedes Artefakt erhält BLOCK, REVIEW, CLEAR oder NOT SCANNED; zugehörige Skripte werden mit einbezogen.</p>
+      </div>
+      <div class="card pillar reveal">
+        <div class="pillar-top"><span class="k">GOVERN</span><span class="tag tag-included">Enthalten</span></div>
+        <p class="one">Der lokale Richtlinienstand.</p>
+        <p>Team-Richtlinien, Quarantäne für Unbekanntes, Allow- und Deny-Listen, Vet-Entscheidungen pro Artefakt und ein SHA-256-verkettetes Auditprotokoll.</p>
+      </div>
+      <div class="card pillar reveal">
+        <div class="pillar-top"><span class="k">PRECISION</span><span class="tag tag-included">Enthalten</span></div>
+        <p class="one">Die kleinste vollständige Auswahl.</p>
+        <p>Exaktes Set-Cover bestimmt die kleinste geprüfte Skill-Menge, die eine Aufgabe abdeckt. Tokenwerte bleiben ausdrücklich als Schätzung gekennzeichnet.</p>
+      </div>
+      <div class="card pillar reveal">
+        <div class="pillar-top"><span class="k">OBSERVE</span><span class="tag tag-included">Enthalten</span></div>
+        <p class="one">Die lokale Nutzungsübersicht.</p>
+        <p>Unterstützte lokale Historien werden klassifiziert. Erkannte Skill-Ereignisse, Sessions, Child Runs, Workflows, unklassifizierte Dateien und Provider-Abdeckung bleiben getrennt sichtbar.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ LOCAL-FIRST STRIP ═════════════════════════════════════════════════════ -->
+<section class="section--tight">
+  <div class="shell">
+    <div class="panel reveal" style="padding:var(--space-section); display:grid; gap:var(--space-base)">
+      <h3 class="title">Lokale Verarbeitung ist die Produktgrenze.</h3>
+      <p class="lede" style="max-width:var(--measure)">Scan, Richtlinien, Auditprotokoll und OBSERVE-Cache liegen im Betriebssystem-Konfigurationsverzeichnis. Die Desktop-Anwendung enthält keinen Produktserver, kein Konto und keine Telemetrie. Unterstützte Dateien werden vollständig gelesen, statt nur ein gekürztes Textfenster auszuwerten.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ COMPLETE PRODUCT ══════════════════════════════════════════════════════ -->
+<section id="product" class="section field-ruling">
+  <div class="shell">
+    <div class="section-head reveal">
+      <p class="eyebrow">Vollständiges Produkt</p>
+      <h2 class="deck bar rule-double">Eine Anwendung. Vier Säulen.</h2>
+      <p class="lede">Jeder INDEX-Build enthält Scanner, Richtlinienlogik, verkettetes Auditprotokoll, exaktes Set-Cover und lokale Nutzungsübersicht.</p>
+    </div>
+
+    <div class="card product-contract reveal">
+        <div class="pillar-top"><span class="k">INDEX 0.2.0</span><span class="tag tag-included">Vollständig</span></div>
+        <ul class="feat">
+          <li><svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span>TRUST mit Detector Ruleset V5 und redigierten Funden</span></li>
+          <li><svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span>GOVERN-Richtlinien, Vet- und Deny-Entscheidungen sowie Auditkette</span></li>
+          <li><svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span>PRECISION mit exaktem Set-Cover über die geprüfte Skill-Bibliothek</span></li>
+          <li><svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span>OBSERVE mit lokaler Historienklassifizierung und expliziter Abdeckung</span></li>
+          <li><svg class="ck" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M3 8.5 L6.5 12 L13 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg><span>Kein Produktkonto, keine Telemetrie, lokale Verarbeitung</span></li>
+        </ul>
+        <a class="btn btn-ghost btn-lg" href="#download">Windows-x64-Release prüfen</a>
+        <p class="release-note">Die öffentliche Release-Seite ist maßgeblich für signierte Pakete und passende Nachweise.</p>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="section--tight">
+  <div class="shell">
+    <div class="panel reveal" style="padding:var(--space-section); display:grid; gap:var(--space-base)">
+      <p class="eyebrow">Über INDEX</p>
+      <h2 class="title">Entwickelt in Berlin.</h2>
+      <p class="lede" style="max-width:var(--measure)">INDEX wird in Berlin von Ahmad Othman Ammar Adi, einem syrischstämmigen Softwareentwickler und Dozenten, entwickelt. Maßgeblich für Produktversprechen bleiben überprüfbare Funktionen, dokumentierte Grenzen und reproduzierbare Release-Nachweise.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══ DOWNLOAD ══════════════════════════════════════════════════════════════ -->
+<section id="download" class="section">
+  <div class="shell">
+    <div class="panel dl bracket reveal">
+      <p class="eyebrow">Download</p>
+      <h2 class="display">INDEX 0.2.0. Aktuell für Windows x64.</h2>
+      <div class="dl-actions">
+        <span class="btn btn-ghost btn-lg" aria-disabled="true">Release-Nachweise ausstehend</span>
+      </div>
+      <p class="release-note">Diese Seite bewirbt keine Binärdatei, bevor das öffentliche 0.2.0-Release die signierte Windows-x64-Datei, Prüfsummen, Signaturnachweis und passende Metadaten enthält. Andere Plattformpakete werden nicht behauptet.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ══ Ft4 dense colophon ════════════════════════════════════════════════════ -->
+<footer class="colophon">
+  <div class="shell">
+    <div class="colo-top">
+      <div class="colo-block">
+        <h3>INDEX</h3>
+        <span>v0.2.0 · Detector v5</span>
+        <span>Lokale Governance für KI-Agenten-Artefakte</span>
+      </div>
+      <div class="colo-block">
+        <h3>Agenten-Orte</h3>
+        <span>Claude Code · Cursor · Windsurf</span>
+        <span>Copilot · Codex · Gemini CLI</span>
+        <span>weitere katalogisierte Orte, lokal ausgewertet</span>
+      </div>
+      <div class="colo-block">
+        <h3>Quellcode</h3>
+        <a href="https://github.com/OthmanAdi/index">Öffentliches Repository</a>
+        <a href="https://github.com/OthmanAdi/index/releases">Releases</a>
+        <a href="https://github.com/OthmanAdi/index#aus-dem-quellcode-bauen">Aus Quellcode bauen</a>
+        <a href="https://github.com/OthmanAdi/index/blob/HEAD/README.en.md">English README</a>
+      </div>
+      <div class="colo-block">
+        <h3>Hinweise</h3>
+        <a href="privacy.html">Datenschutz</a>
+        <a href="terms.html">Lizenz</a>
+        <a href="support.html">Support</a>
+        <a href="https://github.com/OthmanAdi/index/issues">GitHub Issues</a>
+      </div>
+      <div class="colo-block">
+        <h3>Produktgrenze</h3>
+        <span>Kein Produktkonto</span>
+        <span>Keine Telemetrie</span>
+        <span>Lokale Verarbeitung</span>
+      </div>
+    </div>
+    <div class="colo-foot">
+      <span>INDEX · lokale Governance für KI-Agenten</span>
+      <span>Vollständiges lokales Produkt · MPL-2.0-lizenziert</span>
+      <span>Entwickelt in Berlin · Kein LLM im Scan</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    // ── reveal-settle: hide-then-reveal only when IntersectionObserver exists, so
+    //    content is always visible without JS. transform/opacity only (DESIGN.md §4). ──
+    if (!('IntersectionObserver' in window)) return;
+    document.documentElement.classList.add('js');
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.06 });
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+name: Release Windows x64
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: index-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build, sign, verify, and publish
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Check out tagged source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Fail closed unless release context and signing are configured
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ secrets.WINDOWS_SIGNING_TIMESTAMP_URL }}
+        run: |
+          if ($env:GITHUB_REPOSITORY -ne 'OthmanAdi/index') {
+            throw "Releases are restricted to OthmanAdi/index."
+          }
+          foreach ($name in @(
+            'WINDOWS_SIGNING_CERTIFICATE_BASE64',
+            'WINDOWS_SIGNING_CERTIFICATE_PASSWORD',
+            'WINDOWS_SIGNING_TIMESTAMP_URL'
+          )) {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($name))) {
+              throw "Required signing configuration is missing: $name"
+            }
+          }
+          $product = Get-Content -LiteralPath product.json -Raw | ConvertFrom-Json
+          $package = Get-Content -LiteralPath package.json -Raw | ConvertFrom-Json
+          $tauri = Get-Content -LiteralPath src-tauri/tauri.conf.json -Raw | ConvertFrom-Json
+          $cargoVersion = (Select-String -LiteralPath src-tauri/Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"$' | Select-Object -First 1).Matches.Groups[1].Value
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          if ($product.version -ne $version -or $package.version -ne $version -or $tauri.version -ne $version -or $cargoVersion -ne $version -or $env:GITHUB_REF_NAME -ne "v$version") {
+            throw "Tag, VERSION, product.json, package.json, Tauri, and Cargo must identify the same release."
+          }
+          if (@(git status --porcelain=v1).Count -ne 0) {
+            throw 'Release checkout must be clean.'
+          }
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.13.1
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Select stable Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+
+      - name: Install locked dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Validate and stage public source export
+        shell: pwsh
+        run: |
+          $destination = Join-Path $env:RUNNER_TEMP 'index-public-export'
+          ./scripts/public-export/Export-PublicSource.ps1 -Destination $destination | Out-Null
+          if (-not (Test-Path -LiteralPath (Join-Path $destination 'PUBLIC_EXPORT_RECEIPT.json'))) {
+            throw 'Public export did not produce its source-bound receipt.'
+          }
+
+      - name: Run source checks
+        shell: pwsh
+        run: |
+          pnpm check
+          if ($LASTEXITCODE -ne 0) { throw 'pnpm check failed.' }
+          pnpm test:release
+          if ($LASTEXITCODE -ne 0) { throw 'Release tests failed.' }
+          pnpm build
+          if ($LASTEXITCODE -ne 0) { throw 'Frontend build failed.' }
+          node scripts/release/build-provenance.mjs cargo test --manifest-path src-tauri/Cargo.toml --locked
+          if ($LASTEXITCODE -ne 0) { throw 'Rust tests failed.' }
+
+      - name: Build provenance-aware Windows executable
+        run: pnpm tauri:build -- --no-bundle --ci
+
+      - name: Import release certificate and sign executable
+        id: signing
+        shell: pwsh
+        env:
+          WINDOWS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_BASE64 }}
+          WINDOWS_SIGNING_CERTIFICATE_PASSWORD: ${{ secrets.WINDOWS_SIGNING_CERTIFICATE_PASSWORD }}
+          WINDOWS_SIGNING_TIMESTAMP_URL: ${{ secrets.WINDOWS_SIGNING_TIMESTAMP_URL }}
+        run: |
+          $certificatePath = Join-Path $env:RUNNER_TEMP 'index-release-signing.pfx'
+          $certificate = $null
+          try {
+            [IO.File]::WriteAllBytes(
+              $certificatePath,
+              [Convert]::FromBase64String($env:WINDOWS_SIGNING_CERTIFICATE_BASE64)
+            )
+            $password = ConvertTo-SecureString $env:WINDOWS_SIGNING_CERTIFICATE_PASSWORD -AsPlainText -Force
+            $certificate = Import-PfxCertificate -FilePath $certificatePath -CertStoreLocation Cert:\CurrentUser\My -Password $password
+            if (-not $certificate -or -not $certificate.HasPrivateKey) {
+              throw 'The configured signing certificate has no usable private key.'
+            }
+            if ($certificate.NotAfter -le (Get-Date).ToUniversalTime()) {
+              throw 'The configured signing certificate has expired.'
+            }
+
+            $signTool = Get-ChildItem -Path "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Filter signtool.exe -File -Recurse |
+              Where-Object FullName -Match '\\x64\\signtool\.exe$' |
+              Sort-Object FullName -Descending |
+              Select-Object -First 1 -ExpandProperty FullName
+            if (-not $signTool) { throw 'signtool.exe was not found on the Windows runner.' }
+
+            & $signTool sign /sha1 $certificate.Thumbprint /fd SHA256 /td SHA256 /tr $env:WINDOWS_SIGNING_TIMESTAMP_URL src-tauri\target\release\index.exe
+            if ($LASTEXITCODE -ne 0) { throw 'Authenticode signing failed.' }
+
+            $signature = Get-AuthenticodeSignature -LiteralPath src-tauri\target\release\index.exe
+            if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne $certificate.Thumbprint) {
+              throw "Authenticode verification failed: $($signature.Status)"
+            }
+            "thumbprint=$($certificate.Thumbprint)" >> $env:GITHUB_OUTPUT
+          } finally {
+            if (Test-Path -LiteralPath $certificatePath) {
+              Remove-Item -LiteralPath $certificatePath -Force
+            }
+            if ($certificate) {
+              $storePath = "Cert:\CurrentUser\My\$($certificate.Thumbprint)"
+              if (Test-Path -LiteralPath $storePath) {
+                Remove-Item -LiteralPath $storePath -Force
+              }
+            }
+          }
+
+      - name: Stage signed distribution
+        shell: pwsh
+        run: |
+          $stage = Join-Path $env:RUNNER_TEMP 'index-distribution'
+          $evidence = Join-Path $env:RUNNER_TEMP 'index-evidence'
+          $assets = Join-Path $env:RUNNER_TEMP 'index-release-assets'
+          [void](New-Item -ItemType Directory -Path $evidence)
+          [void](New-Item -ItemType Directory -Path $assets)
+          ./scripts/release/public-stage.ps1 -Destination $stage -ExpectedSignerThumbprint '${{ steps.signing.outputs.thumbprint }}' |
+            Set-Content -LiteralPath (Join-Path $evidence 'staging-receipt.json') -Encoding utf8NoBOM
+          "INDEX_STAGE=$stage" >> $env:GITHUB_ENV
+          "INDEX_EVIDENCE=$evidence" >> $env:GITHUB_ENV
+          "INDEX_ASSETS=$assets" >> $env:GITHUB_ENV
+
+      - name: Scan staged distribution provenance
+        shell: pwsh
+        run: |
+          $receipt = & node scripts/release/build-provenance.mjs scan $env:INDEX_STAGE
+          if ($LASTEXITCODE -ne 0) { throw 'Distribution provenance scan failed.' }
+          $receipt | Set-Content -LiteralPath (Join-Path $env:INDEX_EVIDENCE 'provenance-receipt.json') -Encoding utf8NoBOM
+
+      - name: Generate source-bound compliance evidence
+        shell: pwsh
+        run: |
+          node scripts/release/generate-compliance.mjs `
+            --offline `
+            --project-root . `
+            --provenance-result $(Join-Path $env:INDEX_EVIDENCE 'provenance-receipt.json') `
+            --staged-root $env:INDEX_STAGE | Out-Null
+          if ($LASTEXITCODE -ne 0) { throw 'Compliance generation failed.' }
+          git diff --exit-code -- LICENSE src-tauri/resources/THIRD_PARTY_NOTICES.txt src-tauri/resources/sbom.cdx.json
+          if ($LASTEXITCODE -ne 0) { throw 'Generated compliance files drift from the tagged source.' }
+
+      - name: Assemble evidence and SHA-256 checksums
+        shell: pwsh
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          $artifactName = "INDEX-$version-windows-x64.exe"
+          Copy-Item -LiteralPath (Join-Path $env:INDEX_STAGE 'index.exe') -Destination (Join-Path $env:INDEX_ASSETS $artifactName)
+          Copy-Item -LiteralPath LICENSE -Destination (Join-Path $env:INDEX_ASSETS 'LICENSE.txt')
+          Copy-Item -LiteralPath src-tauri/resources/THIRD_PARTY_NOTICES.txt -Destination $env:INDEX_ASSETS
+          Copy-Item -LiteralPath src-tauri/resources/sbom.cdx.json -Destination $env:INDEX_ASSETS
+          Copy-Item -LiteralPath release/compliance/generation-receipt.json -Destination (Join-Path $env:INDEX_ASSETS 'compliance-receipt.json')
+          Copy-Item -LiteralPath (Join-Path $env:INDEX_EVIDENCE 'provenance-receipt.json') -Destination $env:INDEX_ASSETS
+          Copy-Item -LiteralPath (Join-Path $env:INDEX_EVIDENCE 'staging-receipt.json') -Destination (Join-Path $env:INDEX_ASSETS 'signing-and-staging-receipt.json')
+
+          $artifact = Join-Path $env:INDEX_ASSETS $artifactName
+          $signature = Get-AuthenticodeSignature -LiteralPath $artifact
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Thumbprint -ne '${{ steps.signing.outputs.thumbprint }}') {
+            throw 'The assembled release executable is not validly signed by the configured certificate.'
+          }
+
+          $lines = Get-ChildItem -LiteralPath $env:INDEX_ASSETS -File |
+            Sort-Object Name |
+            ForEach-Object {
+              $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+              "$hash  $($_.Name)"
+            }
+          $lines | Set-Content -LiteralPath (Join-Path $env:INDEX_ASSETS 'SHA256SUMS.txt') -Encoding ascii
+
+      - name: Publish signed GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content -LiteralPath VERSION -Raw).Trim()
+          $executables = @(Get-ChildItem -LiteralPath $env:INDEX_ASSETS -Filter *.exe -File)
+          if ($executables.Count -ne 1) { throw 'Release must contain exactly one Windows executable.' }
+          foreach ($executable in $executables) {
+            if ((Get-AuthenticodeSignature -LiteralPath $executable.FullName).Status -ne 'Valid') {
+              throw "Unsigned executable reached the publication boundary: $($executable.Name)"
+            }
+          }
+          $files = @(Get-ChildItem -LiteralPath $env:INDEX_ASSETS -File | Sort-Object Name | Select-Object -ExpandProperty FullName)
+          gh release create $env:GITHUB_REF_NAME @files `
+            --repo $env:GITHUB_REPOSITORY `
+            --verify-tag `
+            --title "INDEX $version" `
+            --notes "Signed Windows x64 release. Verify SHA256SUMS.txt and the Authenticode signature before running. Other native platforms are not claimed."

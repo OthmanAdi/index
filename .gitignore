@@ -7,6 +7,10 @@ node_modules
 /package
 src-tauri/target
 
+# Scratch build logs
+_build.log
+*.log
+
 # Environment
 .env
 .env.*
@@ -24,3 +28,19 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Local planning mirror copies (root plan.html is the source of truth)
+.vscode/plan.html
+.cursor/plan.html
+
+# Session planning scratch (never ship)
+.planning/
+.playwright-mcp/
+
+# Playwright screenshot scratch
+.playwright-mcp/
+/og-image.png
+/app-icon-1024.png
+
+# here.now publish state (local cache, never commit)
+.herenow/

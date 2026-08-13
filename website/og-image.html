@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>INDEX · og-image (1200x630 screenshot source)</title>
+<!-- Fixed-size artboard rendered once to og-image.png for link previews (§15.3).
+     Not part of the responsive site: sizes are explicit px on a 1200x630 board,
+     colours and type voices come from tokens.css (DESIGN.md §2 to §5). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,100..900,0..100,0..1&family=Space+Grotesk:wght@300..700&family=Spline+Sans+Mono:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="tokens.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: var(--paper-0); }
+
+  .card {
+    position: relative; width: 1200px; height: 630px; padding: 88px 96px;
+    background: var(--paper-1); color: var(--ink);
+    display: flex; flex-direction: column; justify-content: space-between;
+    font-family: var(--font-ui);
+  }
+  /* §5.2 graph-paper field ruling (near-subliminal, HARD CAP 0.12) */
+  .card::before {
+    content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+    background-image: repeating-linear-gradient(
+      to bottom, transparent 0, transparent calc(var(--lh) - 1px),
+      var(--line) calc(var(--lh) - 1px), var(--line) var(--lh));
+    opacity: 0.10;
+  }
+  .card > * { position: relative; z-index: 1; }
+
+  /* bracket wordmark, ink (§5.7: currentColor everywhere but the brand-seal lockup) */
+  .wm { display: flex; align-items: center; gap: 26px; color: var(--ink); }
+  .wm .mark { flex: none; display: block; }
+  .wm .name {
+    font-family: var(--font-display); font-optical-sizing: auto; font-weight: 560;
+    font-variation-settings: 'opsz' 144, 'SOFT' 4, 'WONK' 0;
+    font-size: 148px; line-height: 1; letter-spacing: 0.04em;
+  }
+  .tagline { font-family: var(--font-ui); font-weight: 500; font-size: 40px;
+    line-height: 1.2; color: var(--muted); margin: 32px 0 0; max-width: 20ch; }
+
+  /* four product pillars, not a fabricated live scan score */
+  .specimen { display: flex; flex-direction: column; gap: 14px; }
+  .reading { display: flex; align-items: center; gap: 22px; }
+  .reading .edge { width: 4px; height: 62px; border-radius: var(--r-1); background: var(--red); flex: none; }
+  .reading .dot { width: 22px; height: 22px; border-radius: 50%; background: var(--red); flex: none; }
+  .reading .word { font-family: var(--font-ui); font-weight: 600; font-size: 56px;
+    letter-spacing: 0.04em; text-transform: uppercase; color: var(--red); }
+  .reading .score { font-family: var(--font-data); font-feature-settings: var(--num);
+    font-size: 34px; color: var(--muted); margin-left: 6px; letter-spacing: 0.06em; }
+  .evasion { font-family: var(--font-ui); font-size: 26px; font-weight: 500; letter-spacing: 0.04em;
+    text-transform: uppercase; color: var(--faint); padding-left: 26px; }
+  .evasion .eng { border-bottom: 1px solid var(--line-strong); padding-bottom: 2px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <div class="wm">
+        <svg class="mark" width="105" height="120" viewBox="0 0 28 32" fill="none" aria-hidden="true">
+          <g stroke="currentColor" stroke-width="2" stroke-linecap="square" fill="none">
+            <path d="M5 5 H23"/><path d="M9 5 V27"/><path d="M5 27 H23"/>
+            <path d="M5 30 H27" stroke-width="1" opacity="0.45"/>
+          </g>
+        </svg>
+        <span class="name">NDEX</span>
+      </div>
+      <p class="tagline">Lokale Governance für KI-Agenten-Skills</p>
+    </div>
+
+    <div class="specimen">
+      <div class="reading">
+        <span class="edge" aria-hidden="true"></span>
+        <span class="dot" aria-hidden="true"></span>
+        <span class="word">TRUST</span>
+        <span class="score">GOVERN · PRECISION · OBSERVE</span>
+      </div>
+      <div class="evasion"><span class="eng">PRÜFEN</span> · STEUERN · NACHWEISEN</div>
+    </div>
+  </div>
+</body>
+</html>

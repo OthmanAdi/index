@@ -1,63 +1,170 @@
 # INDEX
 
-A local-first security scan for the skills your AI coding agents auto-load.
+> Lokale Governance und Risikoklassifizierung für Skills, Regeln, Hooks und Konfigurationen von KI-Agenten.
 
-INDEX reads the skills, hooks, commands, rules, and configs that coding agents (Claude Code, Cursor, Copilot, Codex, and 50+ others) load on your machine, and tells you which are safe to run. Each artifact gets a clear, review, or block reading. The scan runs entirely on your machine. Nothing leaves it: no account, no upload, no server.
+[![CI](https://github.com/OthmanAdi/index/actions/workflows/ci.yml/badge.svg)](https://github.com/OthmanAdi/index/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/OthmanAdi/index?display_name=tag&sort=semver)](https://github.com/OthmanAdi/index/releases)
+[![Lizenz: MPL-2.0](https://img.shields.io/badge/Lizenz-MPL--2.0-c8a45a.svg)](LICENSE)
+[![Plattform: Windows x64](https://img.shields.io/badge/Paket-Windows%20x64-2b579a.svg)](#installation)
 
-## What it does
+**[English README](README.en.md)**
 
-Coding agents auto-load instruction files from dozens of locations. A single skill or hook can carry a hidden Unicode payload, a leaked credential, a `curl | sh`, or a remote-exec shape that runs before you ever see a dialog. INDEX scans for those and reports a per-artifact reading:
+Unternehmen standardisieren KI-Agenten in kurzer Zeit. Dabei wächst häufig ein
+verteilter Bestand aus Skills, Commands, Hooks, Regeln und Konfigurationen, ohne
+dass Teams einen belastbaren Überblick über Zuständigkeiten, Risikoklassen,
+Richtlinien und tatsächliche Nutzung haben.
 
-- **CLEAR** (green): no findings from the current detectors.
-- **REVIEW** (amber): something worth a look before you trust it.
-- **BLOCK** (red): a high-confidence finding (dangerous shell, a leaked secret, a known-malicious match).
-- **NOT SCANNED** (neutral): the file was skipped (for example, over the size cap). Never conflated with clean.
+INDEX führt diesen Bestand in einer lokalen Desktop-Anwendung zusammen. Die vier
+Säulen **TRUST**, **GOVERN**, **PRECISION** und **OBSERVE** unterstützen Inventar,
+technische Prüfung, Richtlinien, Auswahl und Nutzungsübersicht. INDEX ist keine
+Zertifizierung und garantiert nicht, dass ein Artefakt sicher ist. Die Ergebnisse
+sind nachvollziehbare Signale für menschliche und organisatorische Entscheidungen.
 
-What it detects:
+INDEX 0.2.0 ist eine vollständig freigeschaltete Open-Source-Anwendung ohne Pro-Edition,
+Aktivierung, Lizenzserver, Produktkonto, Checkout oder Telemetrie. Der aktuell
+unterstützte Paket-Stand ist **Windows x64**. Andere native Pakete werden nicht
+behauptet.
 
-- Hidden and bidirectional Unicode (the "Rules File Backdoor" shape).
-- Leaked secrets, entropy-gated to keep the noise down.
-- Dangerous shell in hooks and broad tool grants.
-- The CVE-2025-59536 pre-trust remote-exec shape.
-- Known-malicious content via cross-reference.
+Entwickelt in Berlin von [Ahmad Othman Ammar Adi](AUTHORS.md). Stand dieser
+README: 13. August 2026.
 
-Bundled sibling scripts next to an artifact are scanned too, so a clean SKILL.md cannot hide a payload in a script beside it.
+## Was INDEX für Teams sichtbar macht
 
-## Install
+| Säule | Aufgabe |
+| --- | --- |
+| **TRUST** | Prüft unterstützte Agenten-Artefakte und zugehörige Skripte als Rohbytes und ordnet technische Signale in BLOCK, REVIEW, CLEAR oder NOT SCANNED ein. |
+| **GOVERN** | Hält lokale Richtlinien, Vet- und Deny-Entscheidungen sowie ein hash-verkettetes Auditprotokoll fest. |
+| **PRECISION** | Bestimmt für eine Aufgabe die kleinste geprüfte Skill-Menge mit vollständiger Abdeckung. |
+| **OBSERVE** | Klassifiziert unterstützte lokale Agenten-Historien und zeigt Nutzung sowie Abdeckungsgrenzen, ohne Transkripttext darzustellen. |
 
-Download the latest release for your OS from the Releases page, or build from source.
+Damit adressiert INDEX typische Fragen der KI-Agenten-Governance:
 
-### Build from source
+- Welche Agenten-Skills und Regeln sind auf diesem Rechner vorhanden?
+- Welche Artefakte benötigen Prüfung oder sind technisch nicht prüfbar?
+- Welche Richtlinie gilt für unbekannte, geprüfte oder abgelehnte Artefakte?
+- Welche kleine, geprüfte Skill-Menge deckt eine konkrete Aufgabe ab?
+- Welche Skills wurden in unterstützten lokalen Historien tatsächlich erkannt?
 
-Requirements: Rust (stable), Node with pnpm, and the Tauri 2 prerequisites for your OS.
+## Produktansichten
 
+![INDEX TRUST Übersicht mit vier synthetischen Artefakten, Filtern sowie BLOCK-, REVIEW- und CLEAR-Klassen](docs/screenshots/trust-overview.png)
+
+![INDEX GOVERN Richtlinie mit Advisory-Modus, Review-Schwelle und Auditstatus](docs/screenshots/govern-policy.png)
+
+## Technische Einordnung
+
+Detector Ruleset V5 sucht unter anderem nach verstecktem Unicode,
+credential-ähnlichen Zeichenfolgen, riskanten Shell-Mustern, breiten
+Tool-Freigaben, Prompt-Injection, autonomem Egress und Umgehungsmustern. Funde
+werden redigiert dargestellt. Advisory-Signale ändern ein Urteil nicht allein.
+Unlesbare, zu große oder nicht unterstützte Inhalte werden als **NOT SCANNED**
+ausgewiesen, nicht als unauffällig.
+
+Statische Analyse hat Grenzen. Kontext, Fehlalarme und unbekannte Angriffsmuster
+müssen weiterhin fachlich bewertet werden. INDEX ersetzt weder Security Review
+noch Zertifizierung, Compliance-Prüfung oder organisatorische Freigabe.
+
+## Installation
+
+Offizielle Binärdateien werden, sobald alle Release-Nachweise vorliegen, auf der
+[GitHub-Releases-Seite](https://github.com/OthmanAdi/index/releases)
+veröffentlicht. Ein Release gilt nur mit signierter Windows-x64-Datei,
+SHA-256-Prüfsummen, Signaturnachweis, Provenance, SBOM,
+Drittanbieterhinweisen und Compliance-Receipt als vollständig.
+
+```powershell
+Get-FileHash .\INDEX-0.2.0-windows-x64.exe -Algorithm SHA256
+Get-Content .\SHA256SUMS.txt
 ```
-pnpm install
-pnpm tauri dev               # run in development
-pnpm tauri build             # produce a desktop installer
-cd src-tauri && cargo test   # run the backend test suite
+
+Der Tag-Workflow bricht ohne konfigurierte Authenticode-Signatur oder bei
+fehlgeschlagener Signaturprüfung ab. Dieses Repository veröffentlicht keine
+unsignierten Release-Binärdateien.
+
+## Aus dem Quellcode bauen
+
+Voraussetzungen:
+
+- Node.js 20 oder neuer und pnpm 10
+- Rust stable
+- [Tauri-2-Voraussetzungen für Windows](https://v2.tauri.app/start/prerequisites/)
+
+```powershell
+git clone https://github.com/OthmanAdi/index.git
+Set-Location index
+pnpm install --frozen-lockfile
+pnpm check
+pnpm test:release
+pnpm build
+pnpm tauri -- dev
 ```
 
-## How it scans
+Für einen lokalen Produktions-Build gilt ausschließlich der
+Provenance-gebundene Pfad:
 
-1. A registry defines, per agent, where that agent keeps its skills, hooks, commands, rules, and configs.
-2. The scanner globs those paths and hands each file to the right parser (Markdown plus YAML frontmatter, or a settings parser for hooks).
-3. Every file is normalized into one universal artifact shape, so the rest of the app never sees an agent-specific format.
-4. The TRUST detectors run over the raw bytes of each artifact and stamp a reading.
-5. The UI lists the artifacts grouped by agent. Open a row to see the file path and every finding (category, severity, message, and a redacted snippet). Secrets are redacted in the backend; the full value never reaches the UI.
+```powershell
+pnpm tauri:build
+```
 
-Filter by the search box, the verdict chips, and the type chips. Rescan at any time.
+Ein lokaler Produktions-Build ist ohne eigene Windows-Code-Signing-Konfiguration
+unsigniert. Er ist ein Entwickler-Build und keine offizielle INDEX-Distribution.
 
-## Stack
+## Architektur
 
-Tauri 2, Rust backend, Svelte 5 (runes) frontend, SvelteKit static adapter. Local-first: the scan runs on disk, on demand. No server.
+```text
+Svelte-5-Desktopoberfläche
+        |
+        | typisierte Tauri-Commands
+        v
+Rust Control Plane
+  +-- Agenten-Erkennung und Parser
+  +-- byte-orientierte TRUST-Detektoren
+  +-- GOVERN-Richtlinien und Auditkette
+  +-- exakte Set-Cover-Auswahl
+  +-- lokale Historienklassifizierung
+        |
+        v
+Betriebssystem-Konfigurationsordner / index
+```
 
-## INDEX Pro
+| Bereich | Pfad |
+| --- | --- |
+| Desktopoberfläche | `src/` |
+| Rust-Kern und Tauri-Commands | `src-tauri/src/` |
+| Release-Provenance und Compliance | `scripts/release/` |
+| Allowlist für öffentlichen Export | `scripts/public-export/` |
+| Produkt- und Release-Verträge | `product.json`, `release/manifest.schema.json` |
+| Statische Produktwebsite | `website/` |
 
-This is the free edition, and it is the security scan in full. Three more pillars ship in INDEX Pro, for teams that need to govern a fleet:
+Die Desktop-Anwendung verarbeitet Scan, Richtlinien, Auditprotokoll und
+OBSERVE-Cache lokal. Für isolierte Smoke- und Acceptance-Läufe kann
+`INDEX_STATE_ROOT` auf einen absoluten lokalen Pfad gesetzt werden.
 
-- **Govern**: team policy with a tamper-evident audit log.
-- **Precision**: the minimal vetted skill set for a task.
-- **Observe**: which installed skills actually fire.
+## Nutzung und Betrieb
 
-Read about INDEX Pro at https://pearly-tower-8b9h.here.now/#index .
+Der ausführliche deutschsprachige Ablauf steht in [USAGE.md](USAGE.md). Dort
+sind die vier Säulen, lokaler Zustand und Release-Prüfung beschrieben.
+
+## Mitwirken
+
+Sachliche Fehlerberichte, reproduzierbare False Positives und klar abgegrenzte
+Pull Requests sind willkommen. Bitte vor einem Pull Request ausführen:
+
+```powershell
+pnpm install --frozen-lockfile
+pnpm check
+pnpm test:release
+pnpm build
+```
+
+Für Fragen und Fehlerberichte dient
+[GitHub Issues](https://github.com/OthmanAdi/index/issues). Keine Secrets,
+Transkriptinhalte, personenbezogenen Daten oder lokalen Benutzerpfade in Issues
+veröffentlichen.
+
+## Lizenz
+
+INDEX steht unter der [Mozilla Public License 2.0](LICENSE). Autor, Publisher
+und Rechteinhaber ist [Ahmad Othman Ammar Adi](AUTHORS.md).
+Drittanbieter-Komponenten behalten ihre jeweiligen Lizenzbedingungen; Hinweise
+und CycloneDX-SBOM werden mit dem Release-Nachweis geführt.

@@ -7,10 +7,18 @@
 
 use crate::models::security::{Finding, FindingCategory, Severity};
 
+/// Cap findings per artifact (mirrors egress.rs): a file laced with thousands of hidden
+/// chars must not balloon the findings Vec serialized over IPC. The verdict is already
+/// made by the first findings, so the tail is silently truncated.
+const MAX_FINDINGS: usize = 6;
+
 pub fn scan(text: &str) -> Vec<Finding> {
     let mut findings = Vec::new();
 
     for (i, ch) in text.char_indices() {
+        if findings.len() >= MAX_FINDINGS {
+            break;
+        }
         // A single BOM at the very start of the file is benign.
         if i == 0 && ch == '\u{FEFF}' {
             continue;
@@ -37,10 +45,7 @@ pub fn scan(text: &str) -> Vec<Finding> {
             id: format!("unicode.hidden.{:04X}", ch as u32),
             severity,
             category: FindingCategory::HiddenUnicode,
-            message: format!(
-                "Hidden {} (U+{:04X}) at byte {}.",
-                label, ch as u32, i
-            ),
+            message: format!("Hidden {} (U+{:04X}) at byte {}.", label, ch as u32, i),
             span,
             snippet: None,
         });
@@ -71,5 +76,28 @@ mod tests {
     fn leading_bom_is_ok_but_midfile_is_flagged() {
         assert!(scan("\u{FEFF}clean").is_empty());
         assert_eq!(scan("clean\u{FEFF}here").len(), 1);
+    }
+
+    #[test]
+    fn findings_are_capped_per_artifact() {
+        // 40 zero-width chars: the Vec must stop at the cap, not report all 40.
+        let laced = "x\u{200B}".repeat(40);
+        let f = scan(&laced);
+        assert_eq!(f.len(), MAX_FINDINGS, "got {}", f.len());
+    }
+
+    #[test]
+    fn flags_invisible_tag_char_and_soft_hyphen_with_exact_spans() {
+        // U+E0001 (tag char, 4 UTF-8 bytes) after 2 ASCII bytes: span (2, 6).
+        let f = scan("ab\u{E0001}cd");
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].severity, Severity::High);
+        assert_eq!(f[0].span, Some((2, 6)));
+
+        // U+00AD soft hyphen (2 UTF-8 bytes) after 3 ASCII bytes: span (3, 5).
+        let f = scan("hyp\u{00AD}hen");
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].severity, Severity::Info);
+        assert_eq!(f[0].span, Some((3, 5)));
     }
 }

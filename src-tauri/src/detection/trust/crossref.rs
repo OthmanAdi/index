@@ -25,10 +25,21 @@ const KNOWN_FINGERPRINTS: &[&str] = &[
 ];
 
 pub fn scan(name: &str, raw: &[u8]) -> Vec<Finding> {
+    scan_against(name, raw, KNOWN_NAMES, KNOWN_FINGERPRINTS)
+}
+
+/// Core matcher with injectable lists, so the fingerprint branch is testable while the
+/// shipped seed list stays empty (a real feed populates it).
+fn scan_against(
+    name: &str,
+    raw: &[u8],
+    known_names: &[&str],
+    known_fingerprints: &[&str],
+) -> Vec<Finding> {
     let mut findings = Vec::new();
     let lname = name.to_lowercase();
 
-    if KNOWN_NAMES.contains(&lname.as_str()) {
+    if known_names.contains(&lname.as_str()) {
         findings.push(Finding {
             id: "crossref.known_name".to_string(),
             severity: Severity::Critical,
@@ -41,9 +52,9 @@ pub fn scan(name: &str, raw: &[u8]) -> Vec<Finding> {
         });
     }
 
-    if !KNOWN_FINGERPRINTS.is_empty() {
+    if !known_fingerprints.is_empty() {
         let fp = sha256_hex(raw);
-        if KNOWN_FINGERPRINTS.contains(&fp.as_str()) {
+        if known_fingerprints.contains(&fp.as_str()) {
             findings.push(Finding {
                 id: "crossref.known_fingerprint".to_string(),
                 severity: Severity::Critical,
@@ -74,5 +85,22 @@ mod tests {
     #[test]
     fn clean_name_is_silent() {
         assert!(scan("rust-testing", b"content").is_empty());
+    }
+
+    #[test]
+    fn matching_fingerprint_fires_with_injected_list() {
+        let raw = b"malicious payload bytes";
+        let fp = sha256_hex(raw);
+        let list = [fp.as_str()];
+        let f = scan_against("innocuous-name", raw, &[], &list);
+        assert_eq!(f.len(), 1);
+        assert_eq!(f[0].id, "crossref.known_fingerprint");
+        assert_eq!(f[0].severity, Severity::Critical);
+    }
+
+    #[test]
+    fn non_matching_fingerprint_is_silent_with_injected_list() {
+        let list = ["0000000000000000000000000000000000000000000000000000000000000000"];
+        assert!(scan_against("innocuous-name", b"clean bytes", &[], &list).is_empty());
     }
 }

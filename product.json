@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "flagship-product-contract/v2",
+  "productId": "index",
+  "name": "INDEX",
+  "version": "0.2.0",
+  "description": "Lokale Governance und Risikoklassifizierung für Skills, Regeln und Konfigurationen von KI-Agenten.",
+  "author": "Ahmad Othman Ammar Adi",
+  "publisher": "Ahmad Othman Ammar Adi",
+  "copyrightHolder": "Ahmad Othman Ammar Adi",
+  "distribution": "complete-product",
+  "canonical": {
+    "root": ".",
+    "rootRole": "complete-engineering-authority",
+    "repository": {
+      "url": "https://github.com/OthmanAdi/index",
+      "visibility": "public",
+      "role": "public-source-authority"
+    }
+  },
+  "releaseState": {
+    "status": "pending",
+    "evidenceMode": "source-bound",
+    "attestedManifests": []
+  },
+  "productLicense": {
+    "spdx": "MPL-2.0",
+    "sourcePath": "LICENSE",
+    "scope": "entire-product"
+  },
+  "capabilityCatalog": [
+    {
+      "id": "trust.artifact.scan",
+      "included": true
+    },
+    {
+      "id": "trust.ruleset.v5",
+      "included": true
+    },
+    {
+      "id": "trust.finding.redaction",
+      "included": true
+    },
+    {
+      "id": "govern.policy.enforce",
+      "included": true
+    },
+    {
+      "id": "govern.audit.chain",
+      "included": true
+    },
+    {
+      "id": "precision.skill.select",
+      "included": true
+    },
+    {
+      "id": "observe.history.classify",
+      "included": true
+    }
+  ],
+  "platformPolicy": {
+    "allowed": [
+      "windows-x64"
+    ],
+    "notClaimed": [
+      "macos-native-package",
+      "linux-native-package",
+      "windows-arm64"
+    ]
+  },
+  "releaseRequirements": {
+    "signing": {
+      "requiredForDistributedArtifacts": true,
+      "unsignedDistributionAllowed": false,
+      "exceptionPolicy": "explicit-owner-approved-artifact-contract"
+    },
+    "notices": {
+      "required": true,
+      "status": "ready",
+      "sourcePaths": [
+        "src-tauri/resources/THIRD_PARTY_NOTICES.txt"
+      ]
+    },
+    "sbom": {
+      "required": true,
+      "format": "cyclonedx-json",
+      "status": "ready",
+      "sourcePaths": [
+        "src-tauri/resources/sbom.cdx.json"
+      ]
+    },
+    "checksums": {
+      "required": true,
+      "algorithm": "sha256",
+      "manifestRequired": true
+    },
+    "provenance": {
+      "required": true,
+      "rawBuildScan": true,
+      "distributionScan": true,
+      "sourceOutputBinding": true
+    }
+  },
+  "allowedArtifactRoles": [
+    "portable-executable",
+    "installer-msi",
+    "installer-nsis"
+  ],
+  "requiredExternalGates": [
+    {
+      "id": "third-party-notices",
+      "required": true
+    },
+    {
+      "id": "windows-authenticode-certificate",
+      "required": true
+    },
+    {
+      "id": "public-github-release",
+      "required": true
+    }
+  ]
+}

@@ -1,0 +1,874 @@
+{
+  "schemaVersion": "index-public-export-receipt/v1",
+  "sourceRepository": "https://github.com/OthmanAdi/index",
+  "destinationRepository": "https://github.com/OthmanAdi/index",
+  "sourceCommit": "048c93681ad58fe9bc840ad92747407ed172b282",
+  "sourceDirty": false,
+  "files": [
+    {
+      "path": ".gitattributes",
+      "sizeBytes": 450,
+      "sha256": "8d40d61433f28c334d053e06bcda6e8dbacd6dc3387c76936fd4c30d955e706b"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "sizeBytes": 1239,
+      "sha256": "4b14271c11274793f04b7c999faa968d52d8f48d26b49d86d4334fa30ace397b"
+    },
+    {
+      "path": ".github/workflows/release-windows.yml",
+      "sizeBytes": 11378,
+      "sha256": "4f65e983c46300a99599ff9335a6007b954fb50d56b9a81ed86e28afe4abf651"
+    },
+    {
+      "path": ".gitignore",
+      "sizeBytes": 651,
+      "sha256": "a45cda025ab0ee7b064541b26713dd3d61405449c9936c87b518d41ea29a2bf6"
+    },
+    {
+      "path": "AUTHORS.md",
+      "sizeBytes": 833,
+      "sha256": "ae3899d9fb863383b2b23bee8c28d029bbe54dfa36c19774616e3d1647cb439d"
+    },
+    {
+      "path": "docs/screenshots/CAPTURE-RECEIPT.md",
+      "sizeBytes": 3278,
+      "sha256": "7a382910f5c4cb0c83f62ce3c9b360e8709109d30cf630df45582891bdb46dd0"
+    },
+    {
+      "path": "docs/screenshots/govern-policy.png",
+      "sizeBytes": 83266,
+      "sha256": "3ba18ab6178dba8f5745cecb84e980ce9f6fadf2e8a90819c65f6affc5e05e37"
+    },
+    {
+      "path": "docs/screenshots/trust-overview.png",
+      "sizeBytes": 64695,
+      "sha256": "48dcceb447b772a6a17171f2a270f102a3b7191b56a2a652c5cdf017f7e03f1c"
+    },
+    {
+      "path": "LICENSE",
+      "sizeBytes": 16726,
+      "sha256": "3f3d9e0024b1921b067d6f7f88deb4a60cbe7a78e76c64e3f1d7fc3b779b9d04"
+    },
+    {
+      "path": "package.json",
+      "sizeBytes": 1746,
+      "sha256": "b02f600e3f3a21269528306c6c24d1ec8a2de740b36af689d8f4f99b5a4f2950"
+    },
+    {
+      "path": "pnpm-lock.yaml",
+      "sizeBytes": 50738,
+      "sha256": "eb2294bc5d2cc0efaa34e8684b49f5ec1653813158ffe7e2fe3028554b30ce72"
+    },
+    {
+      "path": "product.json",
+      "sizeBytes": 2747,
+      "sha256": "7b6ca0d17aec054ecec6b51e67717c142fbf0ca3c44c9bd7c374166676afcb16"
+    },
+    {
+      "path": "README.en.md",
+      "sizeBytes": 5365,
+      "sha256": "7bc752ef10344d9f547a0857824f8f3d76281b4155b9ca6598b1dfd642235396"
+    },
+    {
+      "path": "README.md",
+      "sizeBytes": 6924,
+      "sha256": "3d77edf1689b95153494fd821224e200a2f708068b3c800fdcc2ed8dc403347d"
+    },
+    {
+      "path": "release/manifest.schema.json",
+      "sizeBytes": 3956,
+      "sha256": "6362a33ceb0999a9ce5fc10b54bcb571d4f1184d0809058088bf8b588a3475fe"
+    },
+    {
+      "path": "scripts/agent-dots.mjs",
+      "sizeBytes": 13923,
+      "sha256": "7d24f412b0bb2bf4a551815e391605efa49f28d9b926bfe344c564defd1b4e88"
+    },
+    {
+      "path": "scripts/public-export/Export-PublicSource.ps1",
+      "sizeBytes": 8403,
+      "sha256": "62185ce9a542d61f1d17f82c5a8e0125027e7525896ea3a7ea29222b91a5accd"
+    },
+    {
+      "path": "scripts/public-export/manifest.json",
+      "sizeBytes": 1256,
+      "sha256": "11e8633d41ef8c65b712ab6cb6f26ddb573f287e226bb27708eadc923d94f498"
+    },
+    {
+      "path": "scripts/release/build-provenance.mjs",
+      "sizeBytes": 44297,
+      "sha256": "d098c3333b0fec06fb17dc22edcc6864e93013a2dcdba847551d016c92bdf67c"
+    },
+    {
+      "path": "scripts/release/generate-compliance.mjs",
+      "sizeBytes": 32439,
+      "sha256": "5e13d056b911f937b00169e7fefc5456e157cfa50561021777aa5f3b6fdc09a5"
+    },
+    {
+      "path": "scripts/release/public-stage.ps1",
+      "sizeBytes": 3616,
+      "sha256": "84f67777aede876129f76bb69a1cd21b974f5ce677bef8e6b80f51de3ead4cf7"
+    },
+    {
+      "path": "scripts/release/test/build-provenance.test.mjs",
+      "sizeBytes": 29274,
+      "sha256": "13dab4fabeef37d9dc8e714c7ecef74b1bd415950af9e6803314acd29899d1de"
+    },
+    {
+      "path": "scripts/release/test/generate-compliance.test.mjs",
+      "sizeBytes": 5696,
+      "sha256": "70f126bd606c0927bb55a2482d2dc51cbee1f455c38d5ea302b7c0a64b0decc6"
+    },
+    {
+      "path": "scripts/release/test/manifest-schema.test.mjs",
+      "sizeBytes": 2151,
+      "sha256": "25f83cb15d8575159666eedd717273f4fe9b7ac7c2eec5e3ce4f6b4fbc782266"
+    },
+    {
+      "path": "src-tauri/build.rs",
+      "sizeBytes": 39,
+      "sha256": "487059eaf8a947b80f20a9aacac038a5047b2ad69d2401b827376c67d6fe847f"
+    },
+    {
+      "path": "src-tauri/capabilities/default.json",
+      "sizeBytes": 228,
+      "sha256": "e1379c193f4602170d7790a8de8e0bbf91273cc9a79cac1fe08ffb5700f09f22"
+    },
+    {
+      "path": "src-tauri/Cargo.lock",
+      "sizeBytes": 129051,
+      "sha256": "d2d53906575524932f2f433a1ab986b07bb61196ce6e754ce09e18db4b90bb28"
+    },
+    {
+      "path": "src-tauri/Cargo.toml",
+      "sizeBytes": 1005,
+      "sha256": "147f0aea13baa7a3fee14086fd421dc9e4229509afab09610ef476b620c6b467"
+    },
+    {
+      "path": "src-tauri/gen/schemas/acl-manifests.json",
+      "sizeBytes": 69499,
+      "sha256": "4d93885b464518dae2a2ed75ec63efc2c9d5a8991f51c26e6764dcb4264623c5"
+    },
+    {
+      "path": "src-tauri/gen/schemas/capabilities.json",
+      "sizeBytes": 171,
+      "sha256": "b8e79793e2090c19e9b15487f59ecad171a72464eee542c4e45fe2361caea38b"
+    },
+    {
+      "path": "src-tauri/gen/schemas/desktop-schema.json",
+      "sizeBytes": 129129,
+      "sha256": "623c82e1cf0b1093b61b4b0900f8e2f06fbef272b8e5c24cc90dde35b063da97"
+    },
+    {
+      "path": "src-tauri/gen/schemas/windows-schema.json",
+      "sizeBytes": 129129,
+      "sha256": "623c82e1cf0b1093b61b4b0900f8e2f06fbef272b8e5c24cc90dde35b063da97"
+    },
+    {
+      "path": "src-tauri/icons/128x128.png",
+      "sizeBytes": 3059,
+      "sha256": "3e97bef1e0ba7497770be63afcf55eceeceff765a31ecaf2c93e8ba21f1b4a7a"
+    },
+    {
+      "path": "src-tauri/icons/128x128@2x.png",
+      "sizeBytes": 6217,
+      "sha256": "066931eee24106af1b49ee44f88b646493baca71b9203616d7dacdf561f1783f"
+    },
+    {
+      "path": "src-tauri/icons/32x32.png",
+      "sizeBytes": 903,
+      "sha256": "71290c074cec6e2a8208a7980b810712695af2748a20eea6ac35e7b51ed3e8c4"
+    },
+    {
+      "path": "src-tauri/icons/64x64.png",
+      "sizeBytes": 1622,
+      "sha256": "86bb50e0933983a87b3c92db7bc1f85b9a469ad1e20d1be78b75c270f8fb964d"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-anydpi-v26/ic_launcher.xml",
+      "sizeBytes": 261,
+      "sha256": "760d4b8a06bf7163dd010c33ad2cac9e4a75fa0177afaba042f83e311eef0c3e"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
+      "sizeBytes": 4173,
+      "sha256": "9f0d9af9a2ed5b5b29a711e9603a599d3a9a14644c78bf57601ef03ffd0b1c99"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "sizeBytes": 1042,
+      "sha256": "2f7be382a497e54813c0f0f37d8cbb6761815376a04e03c0ae3dadbe54387de1"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-hdpi/ic_launcher.png",
+      "sizeBytes": 1435,
+      "sha256": "23fe4f2e603535bce7daa0a21fde247dbc8d8f73f04dda2af66a502b7a0dcd85"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
+      "sizeBytes": 2875,
+      "sha256": "ca7f82be821ad76a527c122670b351fec3bd7575250e94fa6431101bc3b60ff8"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "sizeBytes": 1052,
+      "sha256": "ed7829a03eb48450c58cb1a6713b384331277659da4ecbe5d0c47d370ab23142"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-mdpi/ic_launcher.png",
+      "sizeBytes": 1359,
+      "sha256": "84b9503bc4ba2d6df1c33dce70ac0b6c8b1c96c7442b2a4f09d9f6f5659b6cdc"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
+      "sizeBytes": 5225,
+      "sha256": "bdfbdd8a06e65fe01237df13df8004a8277e39508ae43d0ddf955e49ef63ae62"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "sizeBytes": 1486,
+      "sha256": "d5c7a634ea6a341e2349a3baffa50dd63e39e03aca9294c9e65481212b7db2b1"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png",
+      "sizeBytes": 2399,
+      "sha256": "53430c195de75c6d0ff695175fdc16e5e2bb8e195b958a60049f6ab8bd2c01c6"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "sizeBytes": 7944,
+      "sha256": "0fa5a70dfd82e561f6bba75ac6721ade59431b757b3b96c3509137ad23b34d2d"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "sizeBytes": 2204,
+      "sha256": "ba95796f711ad6e9abf9e2e018c140b2f018ed68b103cb29d0b8b6f05079c8ba"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "sizeBytes": 3845,
+      "sha256": "9146652ad479efab6fa6f40f629a20ffac94ab8263d089b0b04ab2179059f6ec"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "sizeBytes": 10568,
+      "sha256": "7b82608c796a7d5e6ea27fb2440312e4ac71a388b30bdb90840c37332393fc79"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "sizeBytes": 2687,
+      "sha256": "5070035ee8d8dcfad365865e7f5aa1101f7f47a38bae5f9505bf9bf550a4a379"
+    },
+    {
+      "path": "src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "sizeBytes": 4903,
+      "sha256": "874d21374e13bbc8132cdc8aa98fa2e882c371f8c399f489e8457565068a735b"
+    },
+    {
+      "path": "src-tauri/icons/android/values/ic_launcher_background.xml",
+      "sizeBytes": 115,
+      "sha256": "0687336f0ccc6f7ee09c7c95110667c63b75931238df779a21af401fb864cd34"
+    },
+    {
+      "path": "src-tauri/icons/icon.icns",
+      "sizeBytes": 62771,
+      "sha256": "8019c2a459d3a8328d77ffefba0b4daa46eb1694a6f2879baf5365060416b692"
+    },
+    {
+      "path": "src-tauri/icons/icon.ico",
+      "sizeBytes": 12912,
+      "sha256": "f135c4cdd4d083f634a0350a8d09065cb70153392d6871cdb8480ae3a3422171"
+    },
+    {
+      "path": "src-tauri/icons/icon.png",
+      "sizeBytes": 12878,
+      "sha256": "4dcfc6a4560020b55f29c5a5c73850db1f2015557a38662b4a47c31e0f839d6b"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-20x20@1x.png",
+      "sizeBytes": 578,
+      "sha256": "158f04904ca72b68b138349e85cbf4165c3219eb5fa78e38fa2e16af15b93f7a"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-20x20@2x-1.png",
+      "sizeBytes": 1165,
+      "sha256": "e0d546a68ab58e835d41d73a106deaa03f1284419e2e9fb6047b759fa5d6dd81"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-20x20@2x.png",
+      "sizeBytes": 1165,
+      "sha256": "e0d546a68ab58e835d41d73a106deaa03f1284419e2e9fb6047b759fa5d6dd81"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-20x20@3x.png",
+      "sizeBytes": 1500,
+      "sha256": "34a6b647dd4b317a7d26a536b64cc7120798ced99ff5f059c7d8c6945571b813"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-29x29@1x.png",
+      "sizeBytes": 818,
+      "sha256": "432665ce9f6d3b0a1e2cda410acceb241a025c631d7002c96fcb64fbdfe37277"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-29x29@2x-1.png",
+      "sizeBytes": 1404,
+      "sha256": "a1fa774fb17a0540fe13699db87137e58663aeb73b3e37d036d6541be27709de"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-29x29@2x.png",
+      "sizeBytes": 1404,
+      "sha256": "a1fa774fb17a0540fe13699db87137e58663aeb73b3e37d036d6541be27709de"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-29x29@3x.png",
+      "sizeBytes": 1970,
+      "sha256": "20b84d773636e04a510a6097952e3936e6ae27982e8bc807e8f52dea029b7b4e"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-40x40@1x.png",
+      "sizeBytes": 1165,
+      "sha256": "e0d546a68ab58e835d41d73a106deaa03f1284419e2e9fb6047b759fa5d6dd81"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-40x40@2x-1.png",
+      "sizeBytes": 1948,
+      "sha256": "fadcb67fa10c739cfc25fc49f441becf7da3bfc50baea1e75499c77ce1e1eac0"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-40x40@2x.png",
+      "sizeBytes": 1948,
+      "sha256": "fadcb67fa10c739cfc25fc49f441becf7da3bfc50baea1e75499c77ce1e1eac0"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-40x40@3x.png",
+      "sizeBytes": 2946,
+      "sha256": "90f64093a186479dd7c406e955e4ec03ecb8eda6e19471e17d03b3794d5bfc71"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-512@2x.png",
+      "sizeBytes": 15730,
+      "sha256": "203b0681acb456cdb3ed906d55a7c9f1806e933e83a2dc66943eb802c360439d"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-60x60@2x.png",
+      "sizeBytes": 2946,
+      "sha256": "90f64093a186479dd7c406e955e4ec03ecb8eda6e19471e17d03b3794d5bfc71"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-60x60@3x.png",
+      "sizeBytes": 4580,
+      "sha256": "eab1983472d3fecdcc1017f32f34a626145e89d103f2d5cc8cc36aab8f091237"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-76x76@1x.png",
+      "sizeBytes": 1983,
+      "sha256": "cb133907f7d313b4d02f998d2d5ba30c2efb449ef31de674e35be9810075f90a"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-76x76@2x.png",
+      "sizeBytes": 3884,
+      "sha256": "86d8f6d09eaeb4009e23e2b2db1d659c82199593a6034b1ccc37bd5a5493d026"
+    },
+    {
+      "path": "src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png",
+      "sizeBytes": 4205,
+      "sha256": "7b3ee7c4dac856c10837409383182eb707c56b77d33dcfea1846fe701a9569f6"
+    },
+    {
+      "path": "src-tauri/icons/Square107x107Logo.png",
+      "sizeBytes": 2840,
+      "sha256": "08b395c61277e60a8c5567e352b57ed19065a82b681a0f31b0113553deb29d6e"
+    },
+    {
+      "path": "src-tauri/icons/Square142x142Logo.png",
+      "sizeBytes": 3732,
+      "sha256": "d331ebcc72a76726f1a5f9915900c03b16739962fd9e2e1cf5c34a9410c59260"
+    },
+    {
+      "path": "src-tauri/icons/Square150x150Logo.png",
+      "sizeBytes": 3854,
+      "sha256": "38a58eabdec78cb3528332c1641e9dccfa41da6025c72e6a856f970f523fe09f"
+    },
+    {
+      "path": "src-tauri/icons/Square284x284Logo.png",
+      "sizeBytes": 6839,
+      "sha256": "52fbeb1d971b30d005fdd95e04d862528042544c83a3d911ce43407a2e6bd5cc"
+    },
+    {
+      "path": "src-tauri/icons/Square30x30Logo.png",
+      "sizeBytes": 943,
+      "sha256": "db618c7a255a9b9a406af12f9a112892112e095b43348e2d1677a152ac2a1b10"
+    },
+    {
+      "path": "src-tauri/icons/Square310x310Logo.png",
+      "sizeBytes": 7595,
+      "sha256": "21e3ac7ae44dd317da22a75391ff6179f6c2d24a5a231b3dd47d078f7cc6a5cd"
+    },
+    {
+      "path": "src-tauri/icons/Square44x44Logo.png",
+      "sizeBytes": 1225,
+      "sha256": "d06c4ebccb0983b706fcc9acd4ca1f712b96f9fa2ed99327bbbac07d48a30ed7"
+    },
+    {
+      "path": "src-tauri/icons/Square71x71Logo.png",
+      "sizeBytes": 1885,
+      "sha256": "f73716366ad6d0e003165f1a2f65ff87687edea3aff744bdece048033619eeb8"
+    },
+    {
+      "path": "src-tauri/icons/Square89x89Logo.png",
+      "sizeBytes": 2120,
+      "sha256": "69227c437eef483a4ee8d9d9a2ada6774071d8b1f5742c144fd25110bdaecdb2"
+    },
+    {
+      "path": "src-tauri/icons/StoreLogo.png",
+      "sizeBytes": 1297,
+      "sha256": "c8ea09839a977ea5baf3423049f5ddfef66e6c4d8de435a984b12a5f68733c14"
+    },
+    {
+      "path": "src-tauri/resources/sbom.cdx.json",
+      "sizeBytes": 325706,
+      "sha256": "add4192cf63505aafc7b95e20d107e5b511d74c45f02258ea2d79bc58d5d27fe"
+    },
+    {
+      "path": "src-tauri/resources/THIRD_PARTY_NOTICES.txt",
+      "sizeBytes": 682644,
+      "sha256": "8dd593175e7db371bf4adecd742849d10bef514d0beb97d829142ac1c027a608"
+    },
+    {
+      "path": "src-tauri/src/agents/mod.rs",
+      "sizeBytes": 304,
+      "sha256": "308df26b9087505474b2b9bf687d99fb694a27fc922a87c12ac1505c7aac0109"
+    },
+    {
+      "path": "src-tauri/src/agents/project_roots.rs",
+      "sizeBytes": 41885,
+      "sha256": "8d1c9265d4b72325a8834ac1929d72c351d96a00548f965221db0107bb8e29e0"
+    },
+    {
+      "path": "src-tauri/src/agents/provenance.rs",
+      "sizeBytes": 4615,
+      "sha256": "5ce31a6b7492c12930956c208bb3e788e908a41e9271e3066f795c65b6c902c6"
+    },
+    {
+      "path": "src-tauri/src/agents/registry.rs",
+      "sizeBytes": 36836,
+      "sha256": "2bd7af2352766269dd24625069466182d88f4cd854d670e8841d886ba895acff"
+    },
+    {
+      "path": "src-tauri/src/agents/scanner.rs",
+      "sizeBytes": 83740,
+      "sha256": "bd43df1ecfce2a9a3e3b2a130541a0a39bd3102749f5d567c261b25588c7316d"
+    },
+    {
+      "path": "src-tauri/src/commands/govern.rs",
+      "sizeBytes": 46033,
+      "sha256": "27ca6c8e1487620225f763c0980cc0931324a8269455605d2eb02af038f1e72c"
+    },
+    {
+      "path": "src-tauri/src/commands/mod.rs",
+      "sizeBytes": 149,
+      "sha256": "479d269c710f15ebeafcd9515d0c578417ebdee1a0c1411667f501a58cc1fe9b"
+    },
+    {
+      "path": "src-tauri/src/commands/observe.rs",
+      "sizeBytes": 49948,
+      "sha256": "5beda622340f1a4b4f52711b6c6b88ff27bd840edf6ba665a7429007f57c9d0d"
+    },
+    {
+      "path": "src-tauri/src/commands/precision.rs",
+      "sizeBytes": 10289,
+      "sha256": "95339b5d865afd16b39e31488d7c6b747b3f9fbace08fba269e1285344941e78"
+    },
+    {
+      "path": "src-tauri/src/commands/scan.rs",
+      "sizeBytes": 4238,
+      "sha256": "c6c4b0b621c5c5f23e227dd26d6cc0aba0bc50eefc20a8071f3634f565daf812"
+    },
+    {
+      "path": "src-tauri/src/detection/mod.rs",
+      "sizeBytes": 347,
+      "sha256": "398151ef2b243953560c56a7231b896b3ceae2c4a2ffdaf174f9cc49fd7af374"
+    },
+    {
+      "path": "src-tauri/src/detection/sibling.rs",
+      "sizeBytes": 20634,
+      "sha256": "6c8285151cbd93d5daae09a377fc0d488b958d7f5eff84f23e60efdb343fa3d9"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/crossref.rs",
+      "sizeBytes": 3656,
+      "sha256": "7cea097aa216bf4efa63cd96837aad3e4661a430c38f0533d7f23d75194f1ed1"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/egress.rs",
+      "sizeBytes": 13694,
+      "sha256": "671d55e621148efef5dad260517c69568b69674ade7852b63fbee05f9272f2a8"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/evasion.rs",
+      "sizeBytes": 6194,
+      "sha256": "aa7a717e3f0716021e7151785913363d3f258697bee85514db231d28f1725891"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/framing.rs",
+      "sizeBytes": 18281,
+      "sha256": "eba5ecc59dcc8647778e73fda2c0043e73ac0db454d64fa7ae23d4c204b8c7ea"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/injection.rs",
+      "sizeBytes": 13985,
+      "sha256": "7844f4b25b99cd1189cbb7900471f53e165becfb75394bd9a202cb00c350c57b"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/mod.rs",
+      "sizeBytes": 6936,
+      "sha256": "ba6da2bc7e65c574e81eecabf586aad354e0358d0c4c3f0845d75cc611047f3d"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/secrets.rs",
+      "sizeBytes": 17641,
+      "sha256": "babeef8ba40f7e9091bca934e91b8e94099e0bfacc7cc92ed2de4a694bbcb120"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/shell.rs",
+      "sizeBytes": 27868,
+      "sha256": "f10e947d3ec0a9990fa4dc48ea4003d4c5c2fea06e6b71ecf1e883b43c2e3370"
+    },
+    {
+      "path": "src-tauri/src/detection/trust/unicode.rs",
+      "sizeBytes": 3941,
+      "sha256": "764282f42555cd45bebfaf6fafd3de9c3b52816cb732c41b157329989234826a"
+    },
+    {
+      "path": "src-tauri/src/govern/audit.rs",
+      "sizeBytes": 42766,
+      "sha256": "0bd6a628ddda29044af5687a77f97267cefb6175b3c69047bd9472b232fba6bd"
+    },
+    {
+      "path": "src-tauri/src/govern/mod.rs",
+      "sizeBytes": 441,
+      "sha256": "a7194418f6896fbce2c334116cd11224627646ac565c2772576b16f0cd317db2"
+    },
+    {
+      "path": "src-tauri/src/lib.rs",
+      "sizeBytes": 2889,
+      "sha256": "2ca0d508fd16f32e7235a6f44f32b32b9f6de0554c033eb302cda7fe610ddc36"
+    },
+    {
+      "path": "src-tauri/src/main.rs",
+      "sizeBytes": 182,
+      "sha256": "e912caa39925d288adf09c76cd693b27e2b5c546960486ee526f10134b9c3802"
+    },
+    {
+      "path": "src-tauri/src/models/artifact.rs",
+      "sizeBytes": 2746,
+      "sha256": "1363947b7bd5f1dfc96a47540951dcc19d4b5811cd17216add21d80e8c54e774"
+    },
+    {
+      "path": "src-tauri/src/models/mod.rs",
+      "sizeBytes": 501,
+      "sha256": "63019416513038f4ac2623210aa2424d7a87823e57960f928424967c554f0b28"
+    },
+    {
+      "path": "src-tauri/src/models/policy.rs",
+      "sizeBytes": 49084,
+      "sha256": "b35e0a9051870e04becfbeaf4cb0a985731b5e894882b083e15b63a3ae65c3a7"
+    },
+    {
+      "path": "src-tauri/src/models/provenance.rs",
+      "sizeBytes": 1238,
+      "sha256": "47ec432f263fbdf26de1949e5e2a2f2dcae07761a3ea3afa1535b0c146d8c696"
+    },
+    {
+      "path": "src-tauri/src/models/scan.rs",
+      "sizeBytes": 433,
+      "sha256": "d01691d75300133ef1fb7e01410ff35bbdb83af0bc69f1a49913b1d70ca1db55"
+    },
+    {
+      "path": "src-tauri/src/models/security.rs",
+      "sizeBytes": 12183,
+      "sha256": "4bcd72f00eeda7eae0386134a34e07f3423dfdbf587752feca88de853b314ddd"
+    },
+    {
+      "path": "src-tauri/src/observe/discovery.rs",
+      "sizeBytes": 35111,
+      "sha256": "9b8e5afb09746f8311a80404b0c8dc115e18d7e897b32e07597df107124c2233"
+    },
+    {
+      "path": "src-tauri/src/observe/index.rs",
+      "sizeBytes": 14798,
+      "sha256": "9aaf0ca84b44b34c9e2426e90e0d69d76dbbdc9d170c3711b8aa6ddee02d9337"
+    },
+    {
+      "path": "src-tauri/src/observe/mod.rs",
+      "sizeBytes": 532,
+      "sha256": "a09f3d1377ba6a93a5763ff2db8b120402c13d2e950ef82aadcecd7af9740d07"
+    },
+    {
+      "path": "src-tauri/src/observe/model.rs",
+      "sizeBytes": 16918,
+      "sha256": "f0cab9e8be3941a58f8695889e7baf6762beb91be8a0c441e7d5125508d54c23"
+    },
+    {
+      "path": "src-tauri/src/observe/providers/claude.rs",
+      "sizeBytes": 2331,
+      "sha256": "91601e5e0601392c9f7ffa0dae99c9a9c401949c8616ab54bee3a5661ad309d8"
+    },
+    {
+      "path": "src-tauri/src/observe/providers/codex.rs",
+      "sizeBytes": 1172,
+      "sha256": "48c2c5d547b42dabcef18e0753f91d718e960bae8f2e380e2911cb4f4eea4620"
+    },
+    {
+      "path": "src-tauri/src/observe/providers/mod.rs",
+      "sizeBytes": 1379,
+      "sha256": "9a8e40dd5a6725aa8ac4c4212a5988b80014c461cdb218c93184cd5a1e02c9eb"
+    },
+    {
+      "path": "src-tauri/src/observe/reader.rs",
+      "sizeBytes": 63650,
+      "sha256": "aa8fcbc87efaf2753deeaadfc894f81fb173d1c57a4382be84b745ae94189f94"
+    },
+    {
+      "path": "src-tauri/src/observe/registry.rs",
+      "sizeBytes": 47157,
+      "sha256": "fc9ff27b8b3402b8a14d4e47954efd61ff663be19b783748d2f2574f898d4380"
+    },
+    {
+      "path": "src-tauri/src/observe/service.rs",
+      "sizeBytes": 28782,
+      "sha256": "28df62d32f701b6f374ada501be0dc62ade62f1ce217d00b2cf53180200ac65c"
+    },
+    {
+      "path": "src-tauri/src/parsers/claude_hooks.rs",
+      "sizeBytes": 7073,
+      "sha256": "2c89ee5a35b5117a1a9ca7dc10253057edc67ff8e674ad46c131a08f7c94b4a7"
+    },
+    {
+      "path": "src-tauri/src/parsers/frontmatter.rs",
+      "sizeBytes": 8265,
+      "sha256": "157362ce12006bc9ccd8e2c46c1b8eb14fbf670c2d8074348df379d66db2f630"
+    },
+    {
+      "path": "src-tauri/src/parsers/mod.rs",
+      "sizeBytes": 269,
+      "sha256": "497f4b61507b3d0223309fea782724d5e4d06a1c82d094b5318ed088f6b2e511"
+    },
+    {
+      "path": "src-tauri/src/precision/mod.rs",
+      "sizeBytes": 627,
+      "sha256": "aadbaf03383e659af8f3fcd8232677ee358368fbaae3a3ae7e50f37009de036b"
+    },
+    {
+      "path": "src-tauri/src/precision/setcover.rs",
+      "sizeBytes": 8046,
+      "sha256": "3a6dceb648e2a9714cba916b6ad5029d988db92b4e15a5bf558892aeae1275b1"
+    },
+    {
+      "path": "src-tauri/src/proof_mode.rs",
+      "sizeBytes": 9483,
+      "sha256": "aca955dd7d03c2770b8dce93b7eabee321f37bf073c91eec31cebf9dc079bfa6"
+    },
+    {
+      "path": "src-tauri/src/state_paths.rs",
+      "sizeBytes": 22612,
+      "sha256": "b1c10fe4308e0ad42abe5d37b88c73f49dbdc1027770992aed44c5fe13aadd30"
+    },
+    {
+      "path": "src-tauri/src/util.rs",
+      "sizeBytes": 695,
+      "sha256": "03024a2691888f170bace430ac4a1ad9aa8b624df1e3ec17c9969aeb53b28ac1"
+    },
+    {
+      "path": "src-tauri/tauri.conf.json",
+      "sizeBytes": 1139,
+      "sha256": "bb5e4a97e3b1f77d8e79c6284789433fd46a7d80f0f1fed1e0404ab688a11a3c"
+    },
+    {
+      "path": "src/app.css",
+      "sizeBytes": 30435,
+      "sha256": "150350d5c1ff1a7b289586da22eb9fd99e0dd9796d0e11417efe773e7db73ae7"
+    },
+    {
+      "path": "src/app.html",
+      "sizeBytes": 1205,
+      "sha256": "5c4ce3917280aa70add6a15c6dbf2569d5da21faf087e9249812a2eec20a899f"
+    },
+    {
+      "path": "src/lib/components/ArtifactRow.svelte",
+      "sizeBytes": 26094,
+      "sha256": "daf1c0158a939ff8b451cf8e27703fb01318b12375f38faff4f54f821808b935"
+    },
+    {
+      "path": "src/lib/components/DiscoveryCoverage.svelte",
+      "sizeBytes": 20027,
+      "sha256": "04d73801f2018f5f55b58f23ccaad8df1881bdf1884563dab3b9f7cf58135780"
+    },
+    {
+      "path": "src/lib/components/GovernView.svelte",
+      "sizeBytes": 45920,
+      "sha256": "947db22844856c751fe383ad42d1ab3717c61eedaad9079bd3a9810bce37c297"
+    },
+    {
+      "path": "src/lib/components/Icon.svelte",
+      "sizeBytes": 2344,
+      "sha256": "c39245de0529f1e10fbc879d229d67f4e0a20ce3d283b3c25b52f568eba34f68"
+    },
+    {
+      "path": "src/lib/components/ObserveView.svelte",
+      "sizeBytes": 28440,
+      "sha256": "0cb5882efd3a7b3ac45854a0bdaeab19eaecc4b62f3f7c15c0b0d79fc6e27b52"
+    },
+    {
+      "path": "src/lib/components/Overlay.svelte",
+      "sizeBytes": 18355,
+      "sha256": "8093c6d40123fd6d52cc3e6f25384825495f8b607d9b107b95737e8dee363055"
+    },
+    {
+      "path": "src/lib/components/PolicyBadge.svelte",
+      "sizeBytes": 2510,
+      "sha256": "74210cbed1b9d15a5c286e2e500ea5ea3b60e62ca3a63fcccd5a241a19bf46df"
+    },
+    {
+      "path": "src/lib/components/PrecisionView.svelte",
+      "sizeBytes": 13018,
+      "sha256": "f1b675040ab3e1e8b085065892c54d4371f783d82df3c93406f02d309972e034"
+    },
+    {
+      "path": "src/lib/components/TabBar.svelte",
+      "sizeBytes": 3193,
+      "sha256": "acb4868afb9b51828ea2e51704281643c39b8f272d1ad344b5b94a0dbb6fab0a"
+    },
+    {
+      "path": "src/lib/components/VerdictReading.svelte",
+      "sizeBytes": 4459,
+      "sha256": "206ba22d06d311fb077211a87ba0408da32c4b943b1577907ab1024a07c6c836"
+    },
+    {
+      "path": "src/lib/components/Wordmark.svelte",
+      "sizeBytes": 2427,
+      "sha256": "f8cc364c635f03d5a1ff88878ebfb07893d3b0b84188714cdef147fe3724c26c"
+    },
+    {
+      "path": "src/lib/errors.ts",
+      "sizeBytes": 4880,
+      "sha256": "c883f64456876c6c65b5bab9408e4e9f58f1d6dd5cf4947027c9af6ee27caf34"
+    },
+    {
+      "path": "src/lib/stores/app.svelte.ts",
+      "sizeBytes": 303,
+      "sha256": "ec2352befe354a90b521ea2dc4e77a3d81f52c95c5cbb9eaf3f51c554ae71906"
+    },
+    {
+      "path": "src/lib/stores/govern.svelte.ts",
+      "sizeBytes": 8366,
+      "sha256": "d7eeaabeb02cf922c4e28e40c29391178044fc721637507ec271bce54abe79dc"
+    },
+    {
+      "path": "src/lib/stores/observe.svelte.ts",
+      "sizeBytes": 13781,
+      "sha256": "15bc05b4d44d4ff4f8dcf0af717467c70cbe9378b7d53451cf148705d0803e77"
+    },
+    {
+      "path": "src/lib/stores/precision.svelte.ts",
+      "sizeBytes": 1085,
+      "sha256": "1c74ecac1399c25c86187bb7994fe3960c041672f45a05c553047b65ad25d100"
+    },
+    {
+      "path": "src/lib/stores/scan.svelte.ts",
+      "sizeBytes": 7028,
+      "sha256": "2d08ff0e1c3953a89ccea2e5e11374d9c7f98e0ffcbfba48957d1dac46090762"
+    },
+    {
+      "path": "src/lib/types/index.ts",
+      "sizeBytes": 9499,
+      "sha256": "9ef78c9c4c47f84629ca0ec8ab2e9882e99c22196b832535a691b5bc236184ef"
+    },
+    {
+      "path": "src/routes/+layout.svelte",
+      "sizeBytes": 105,
+      "sha256": "d57897bce79658b378f1fc0d8fea75bb3f47a64e34956f0c2d8dfd39143ff8da"
+    },
+    {
+      "path": "src/routes/+layout.ts",
+      "sizeBytes": 57,
+      "sha256": "70d68f774e4ee0502f4255ccee8d10504c4787fe012f7f5f05f856399aed4a4c"
+    },
+    {
+      "path": "src/routes/+page.svelte",
+      "sizeBytes": 3501,
+      "sha256": "6725ef93cc05650eb2d49852f419530e048fd2d17fda17d7a69d392707dae984"
+    },
+    {
+      "path": "svelte.config.js",
+      "sizeBytes": 228,
+      "sha256": "e0fa3558e1e3476210083c648c6e5fcb9f1ff37fe6918221ab7295af2220de67"
+    },
+    {
+      "path": "tsconfig.json",
+      "sizeBytes": 435,
+      "sha256": "93098d91d10ef27c1ad7e7633a7654dbb4309857b488ce6547f00a704fd8cc97"
+    },
+    {
+      "path": "USAGE.md",
+      "sizeBytes": 4439,
+      "sha256": "a6316526af15d98ce72086c59509855dad19e371609c8c293eaca218ebaf8d8a"
+    },
+    {
+      "path": "VERSION",
+      "sizeBytes": 6,
+      "sha256": "1f930dd1f133c1f97a94fe3acb8db34372cf4c01ffdb2b3ff4ca72f9494121e9"
+    },
+    {
+      "path": "vite.config.js",
+      "sizeBytes": 272,
+      "sha256": "3308e061db28501c8c0a16fa0622a437f49767b05b6563f615157b35cba0a6dd"
+    },
+    {
+      "path": "website/index.html",
+      "sizeBytes": 26433,
+      "sha256": "6151afd10b506c110fce5183b4d06982d0233e8822bf576e1941f149e0ccf00a"
+    },
+    {
+      "path": "website/og-image.html",
+      "sizeBytes": 4195,
+      "sha256": "107f70a5e1861e0912f039681381f596b3f3331c823a1d7fa481516eeb5a709f"
+    },
+    {
+      "path": "website/og-image.png",
+      "sizeBytes": 44681,
+      "sha256": "3f181f6f3b70f7af77b227ddb20529d05f575808499e3ce8d363bfbb42bf82cd"
+    },
+    {
+      "path": "website/privacy.html",
+      "sizeBytes": 1454,
+      "sha256": "4fe5afbf53219c9af5e00da1d168f10887916d7b46269cad09747251bc1330d3"
+    },
+    {
+      "path": "website/social-preview.jpg",
+      "sizeBytes": 82095,
+      "sha256": "6931e0661a99b19be6166f61653cc498cf5f8a50b3b3e46a97c431505ee9cedc"
+    },
+    {
+      "path": "website/styles.css",
+      "sizeBytes": 27199,
+      "sha256": "3d6bd8a9bcd0f6d0c2883cc156dc23aeca74d43ba52ebeba68ac5b0b6adcb5c1"
+    },
+    {
+      "path": "website/support.html",
+      "sizeBytes": 1277,
+      "sha256": "c0eb526031191fcac8fa2bfe38e3e21375e075df9f2a18c66795569988f89489"
+    },
+    {
+      "path": "website/terms.html",
+      "sizeBytes": 1327,
+      "sha256": "d84c3c6889aa629c311f0c2799a0037d15752b40f39c805c330de2cb93a4212c"
+    },
+    {
+      "path": "website/tokens.css",
+      "sizeBytes": 7899,
+      "sha256": "90023c37a870ddd74ff336a79573b8c4a02efd97c04929b799b6aed18ba458a4"
+    }
+  ]
+}

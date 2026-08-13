@@ -1,0 +1,128 @@
+/* ════════════════════════════════════════════════════════════════════════════
+   INDEX — portable design tokens. The product tokens below are lifted from
+   DESIGN.md §2 to §5 (the locked design system) so the marketing site is pixel-
+   identical to the app. Reference by token, never hardcode a hex or an OKLCH
+   literal; the only raw hex here is the review-only comment beside a token.
+
+   A small set of SITE-ONLY tokens (each marked "site-only" below, absent from
+   DESIGN.md §2) cover what a landing page needs and the app does not:
+   --space-deck, --shell, --text-hero/--lh-hero, --text-deck/--lh-deck, and
+   --text-count/--lh-count (the scanner-panel big-count reading). These are the
+   documented §11/§15 web-presence additions, not drift.
+
+   Fonts load via Google Fonts in index.html <head> (the app uses @fontsource; the
+   site has no bundler). The token family names already fall through to the plain
+   'Fraunces' / 'Space Grotesk' / 'Spline Sans Mono' names Google serves.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  color-scheme: dark;
+
+  /* ── TYPE VOICE TOKENS ─────────────────────────────────────────────────────── */
+  --font-display: 'Fraunces Variable', 'Fraunces', ui-serif, Georgia, Cambria,
+                  'Times New Roman', Times, serif;
+  --font-ui:      'Space Grotesk Variable', 'Space Grotesk', ui-sans-serif,
+                  system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
+                  sans-serif;
+  --font-data:    'Spline Sans Mono Variable', 'Spline Sans Mono', ui-monospace,
+                  'SF Mono', 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono',
+                  'Courier New', monospace;
+  --num: 'tnum' 1, 'lnum' 1;
+
+  /* ── SURFACES — warm graphite, very low chroma, never blue (hue ~90) ──────── */
+  --paper-0:      oklch(12.5% 0.006 90);   /* #070605 */
+  --paper-1:      oklch(16.5% 0.006 90);   /* #0f0e0b */
+  --paper-2:      oklch(20.5% 0.007 90);   /* #181714 */
+  --paper-3:      oklch(25.0% 0.008 92);   /* #23221d */
+  --line:         oklch(32.0% 0.008 92);   /* #34332e */
+  --line-strong:  oklch(48.5% 0.010 92);   /* #615f59 */
+
+  /* ── TEXT ─────────────────────────────────────────────────────────────────── */
+  --ink:    oklch(94.0% 0.004 95);   /* #ecebe8 */
+  --muted:  oklch(76.0% 0.006 92);   /* #b2b1ad */
+  --faint:  oklch(62.0% 0.007 92);   /* #878681 */
+
+  /* ── BRAND — indigo-violet (hue 274, 111° clear of every verdict) ─────────── */
+  --accent:        oklch(66.0% 0.150 274);  /* #7788ed */
+  --accent-hover:  oklch(73.0% 0.130 274);  /* #8fa1f9 */
+  --accent-wash:   oklch(30.0% 0.060 274);  /* #252b4c */
+  --ring:          oklch(72.0% 0.140 274);  /* #8a9cfc */
+
+  /* ── BRAND GOLD / BRASS — wordmark and seal only (never in verdict column) ─ */
+  --gold:       oklch(80.0% 0.110 85);   /* #deb866 */
+  --gold-wash:  oklch(34.0% 0.050 80);   /* #463518 */
+
+  /* ── VERDICTS — a reading is red / amber / green / neutral ────────────────── */
+  --red:        oklch(69.0% 0.175 25);   /* #f56762 */
+  --red-line:   oklch(53.0% 0.150 25);   /* #b2403d */
+  --red-wash:   oklch(28.5% 0.075 25);   /* #491816 */
+
+  --amber:      oklch(80.0% 0.150 70);   /* #faab3f */
+  --amber-line: oklch(62.0% 0.130 70);   /* #b77610 */
+  --amber-wash: oklch(32.0% 0.060 65);   /* #482c0d */
+
+  --green:      oklch(76.0% 0.140 150);  /* #68ca80 */
+  --green-line: oklch(58.0% 0.115 150);  /* #418d55 */
+  --green-wash: oklch(30.0% 0.060 150);  /* #14361d */
+
+  --neutral:      oklch(72.0% 0.012 250); /* #9fa5ac */
+  --neutral-line: oklch(50.0% 0.012 250); /* #5e646a */
+  --neutral-wash: oklch(28.0% 0.012 250); /* #25292f */
+
+  /* ── AGENT IDENTITY DOTS — provenance markers only (6–8px), never fills/text.
+     Keys + values match DESIGN.md §2 and src-tauri agents/registry.rs. ──────── */
+  --agent-claude-code:    oklch(70.0% 0.140 40);   /* #e67d58 */
+  --agent-cursor:         oklch(77.0% 0.140 310);  /* #d09af7 */
+  --agent-windsurf:       oklch(75.5% 0.135 182);  /* #02cbb6 */
+  --agent-github-copilot: oklch(52.0% 0.100 248);  /* #346d9f */
+  --agent-codex:          oklch(84.0% 0.130 212);  /* #46e1fc */
+  --agent-gemini-cli:     oklch(84.5% 0.060 100);  /* #d5cea1 */
+  --agent-cline:          oklch(66.0% 0.150 331);  /* #c56dbc */
+  --agent-continue:       oklch(64.0% 0.117 154);  /* #4aa16b */
+  --agent-opencode:       oklch(74.0% 0.147 230);  /* #04baf5 */
+  --agent-goose:          oklch(76.0% 0.130 126);  /* #9cc060 */
+  --agent-amp:            oklch(75.5% 0.145 356);  /* #f686b2 */
+  --agent-factory-droid:  oklch(91.0% 0.050 230);  /* #c0e8fd */
+
+  /* ── RADIUS — small by default (instrument feel) ──────────────────────────── */
+  --r-1: 2px;  --r-2: 4px;  --r-3: 6px;  --r-4: 10px;
+
+  /* ── SPACING — strict 4pt scale with semantic names ───────────────────────── */
+  --space-hair: 2px;   --space-tight: 4px;  --space-snug: 8px;   --space-base: 12px;
+  --space-roomy: 16px; --space-wide: 24px;  --space-section: 32px; --space-bay: 48px;
+  --space-deck: 72px;  /* site-only: vertical rhythm between major page sections */
+
+  /* ── ELEVATION — layered hairlines + minimal shadow, never heavy blur ─────── */
+  --shadow-1: 0 1px 0 0 oklch(0% 0 0 / 0.30);
+  --shadow-2: 0 1px 0 0 oklch(0% 0 0 / 0.35), 0 4px 12px -4px oklch(0% 0 0 / 0.45);
+  --shadow-3: 0 1px 0 0 oklch(0% 0 0 / 0.40), 0 8px 24px -6px oklch(0% 0 0 / 0.55);
+
+  /* ── MOTION — fast, purposeful, transform/opacity only ────────────────────── */
+  --dur-1: 80ms;   --dur-2: 140ms;  --dur-3: 220ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit:     cubic-bezier(0.4, 0, 1, 1);
+  --ease-snap:     cubic-bezier(0.3, 0, 0.1, 1);
+
+  /* ── LAYOUT ───────────────────────────────────────────────────────────────── */
+  --page-x: 24px;
+  --measure: 74ch;
+  --lh: 24px;
+  --shell: 1160px;   /* site-only: max content width of the page shell */
+
+  /* ── TYPE SCALE — rem at 16px root; names are roles, not pixel values ─────── */
+  --text-wordmark: 1.5rem;   --lh-wordmark: 1.1;
+  --text-display:  2.5rem;   --lh-display:  1.05;
+  --text-title:    1.5rem;   --lh-title:    1.2;
+  --text-section:  1.125rem; --lh-section:  1.25;
+  --text-lede:     1rem;     --lh-lede:     1.55;
+  --text-body:     0.875rem; --lh-body:     1.5;
+  --text-label:    0.75rem;  --lh-label:    1.2;
+  --text-data:     0.8125rem;--lh-data:     1.45;
+  --text-code:     0.8125rem;--lh-code:     1.55;
+  --text-micro:    0.6875rem;--lh-micro:    1.2;
+
+  /* site-only display sizes for the marketing hero (DESIGN.md caps app display at
+     40px; a landing hero earns a larger Fraunces reading, still tabular-friendly) */
+  --text-hero:    clamp(2.5rem, 6vw, 4.25rem);  --lh-hero: 1.02;
+  --text-deck:    clamp(1.75rem, 3.4vw, 2.5rem); --lh-deck: 1.08;
+  --text-count:   1.6rem;   --lh-count: 1;   /* site-only: scanner-panel big-count reading */
+}

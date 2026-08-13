@@ -1,0 +1,10 @@
+/.gitattributes text eol=lf
+/src-tauri/Cargo.lock text eol=lf
+/pnpm-lock.yaml text eol=lf
+/src-tauri/resources/THIRD_PARTY_NOTICES.txt text eol=lf
+/src-tauri/resources/sbom.cdx.json text eol=lf
+/release/compliance/**/Cargo.lock text eol=lf
+/release/compliance/**/THIRD_PARTY_NOTICES.txt text eol=lf
+/release/compliance/**/sbom.cdx.json text eol=lf
+/release/compliance/**/generation-receipt.json text eol=lf
+/release/compliance/**/LICENSE text eol=lf

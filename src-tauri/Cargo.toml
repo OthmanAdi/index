@@ -1,13 +1,18 @@
 [package]
-name = "plumb"
-version = "0.1.0"
-description = "INDEX: a local security scan for coding-agent skills, hooks, commands, and rules"
-authors = ["OthmanAdi"]
+name = "index"
+version = "0.2.0"
+description = "INDEX — trust control plane for coding-agent skills"
+authors = ["Ahmad Othman Ammar Adi"]
+license = "MPL-2.0"
+repository = "https://github.com/OthmanAdi/index"
 edition = "2021"
 
 [lib]
-name = "plumb_lib"
+name = "index_lib"
 crate-type = ["staticlib", "cdylib", "rlib"]
+
+[features]
+default = []
 
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
@@ -22,6 +27,12 @@ glob = "0.3"
 dirs = "6"
 sha2 = "0.10"
 regex = "1"
+rusqlite = { version = "0.40.1", features = ["bundled"] }
+time = { version = "0.3", features = ["parsing"] }
+
+# Desktop-only: prevents a second INDEX process from forking the audit hash chain.
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+tauri-plugin-single-instance = "2"
 
 [profile.release]
 opt-level = "z"

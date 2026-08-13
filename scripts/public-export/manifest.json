@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "index-public-export/v1",
+  "sourceRepository": "https://github.com/OthmanAdi/index",
+  "destinationRepository": "https://github.com/OthmanAdi/index",
+  "includedRootFiles": [
+    ".gitattributes",
+    ".gitignore",
+    "AUTHORS.md",
+    "LICENSE",
+    "README.md",
+    "README.en.md",
+    "USAGE.md",
+    "VERSION",
+    "package.json",
+    "pnpm-lock.yaml",
+    "product.json",
+    "svelte.config.js",
+    "tsconfig.json",
+    "vite.config.js"
+  ],
+  "includedRoots": [
+    ".github",
+    "release",
+    "scripts",
+    "src",
+    "src-tauri",
+    "tests",
+    "website"
+  ],
+  "optionalIncludedRoots": [
+    "docs"
+  ],
+  "excludedRoots": [
+    ".expect",
+    ".git",
+    ".gmira",
+    ".hallmark",
+    ".herenow",
+    ".planning",
+    ".playwright-mcp",
+    ".svelte-kit",
+    ".vscode",
+    "build",
+    "editions",
+    "node_modules",
+    "package",
+    "src-tauri/target",
+    "stripe-worker"
+  ],
+  "excludedRootFiles": [
+    "DESIGN.md",
+    "_build.log",
+    "_build2.log",
+    "plan.html"
+  ],
+  "excludedDirectoryNames": [
+    ".cache",
+    ".state",
+    "build",
+    "builds",
+    "coverage",
+    "dist",
+    "local-state",
+    "logs",
+    "target",
+    "targets"
+  ],
+  "excludedExtensions": [
+    ".log",
+    ".pdb"
+  ]
+}

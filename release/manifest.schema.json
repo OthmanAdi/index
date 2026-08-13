@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/OthmanAdi/index/HEAD/release/manifest.schema.json",
+  "title": "INDEX release manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "x-contract": {
+    "schemaVersion": "flagship-release-manifest/v2",
+    "productId": "index",
+    "productVersion": "0.2.0",
+    "publisher": "Ahmad Othman Ammar Adi",
+    "license": "MPL-2.0",
+    "distribution": "complete-product"
+  },
+  "required": [
+    "schemaVersion",
+    "productId",
+    "productVersion",
+    "source",
+    "artifacts",
+    "releaseEvidence"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "flagship-release-manifest/v2"
+    },
+    "productId": {
+      "const": "index"
+    },
+    "productVersion": {
+      "const": "0.2.0"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "visibility",
+        "commit",
+        "dirty"
+      ],
+      "properties": {
+        "repository": {
+          "const": "https://github.com/OthmanAdi/index"
+        },
+        "visibility": {
+          "const": "public"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dirty": {
+          "const": false
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/artifact"
+      }
+    },
+    "releaseEvidence": {
+      "$ref": "#/$defs/releaseEvidence"
+    }
+  },
+  "$defs": {
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "platform",
+        "path",
+        "sizeBytes",
+        "sha256",
+        "signing"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "portable-executable",
+            "installer-msi",
+            "installer-nsis"
+          ]
+        },
+        "platform": {
+          "const": "windows-x64"
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{64}$"
+        },
+        "signing": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "proof"
+          ],
+          "properties": {
+            "status": {
+              "const": "signed"
+            },
+            "proof": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "releaseEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "checksumManifestPath",
+        "licenseSpdx",
+        "licensePath",
+        "noticePaths",
+        "sbomPath",
+        "signingEvidencePaths",
+        "provenanceReceiptPath",
+        "complianceReceiptPath"
+      ],
+      "properties": {
+        "checksumManifestPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "licensePath": {
+          "const": "LICENSE"
+        },
+        "licenseSpdx": {
+          "const": "MPL-2.0"
+        },
+        "noticePaths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "sbomPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signingEvidencePaths": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "provenanceReceiptPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "complianceReceiptPath": {
+          "const": "release/compliance/generation-receipt.json"
+        }
+      }
+    }
+  }
+}

@@ -3,7 +3,7 @@
   // strokes only (currentColor), followed by the wordmark in REAL Fraunces.
   // variant 'ink'  : entire mark is currentColor (chrome default).
   // variant 'seal' : brand-seal lockup — bracket strokes switch to --gold, the
-  //                  word stays currentColor (Pro / lock / about only).
+  //                  word stays currentColor for seal/about contexts.
   let { variant = 'ink' }: { variant?: 'ink' | 'seal' } = $props();
 
   // Seal lockup recolors ONLY the bracket strokes; the word never goes gold.

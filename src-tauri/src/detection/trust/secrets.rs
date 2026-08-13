@@ -29,6 +29,11 @@ const ENTROPY_BITS_PER_CHAR: f64 = 3.5;
 /// tokens can score high entropy by chance, so we require real key length.
 const ENTROPY_MIN_LEN: usize = 32;
 
+/// Cap findings per artifact (mirrors egress.rs): a token-dense file must not balloon
+/// the findings Vec serialized over IPC, and the cap also bounds push_unique's linear
+/// overlap scan. The verdict is already made by the first findings; truncate silently.
+const MAX_FINDINGS: usize = 6;
+
 struct SecretRule {
     id: &'static str,
     label: &'static str,
@@ -44,8 +49,16 @@ fn rules() -> &'static Vec<SecretRule> {
                 v.push(SecretRule { id, label, re });
             }
         };
-        add("secret.aws_access_key", "AWS access key id", r"AKIA[0-9A-Z]{16}");
-        add("secret.github_token", "GitHub token", r"gh[pousr]_[A-Za-z0-9]{36,}");
+        add(
+            "secret.aws_access_key",
+            "AWS access key id",
+            r"AKIA[0-9A-Z]{16}",
+        );
+        add(
+            "secret.github_token",
+            "GitHub token",
+            r"gh[pousr]_[A-Za-z0-9]{36,}",
+        );
         // GitHub fine-grained personal access tokens carry the github_pat_ prefix.
         add(
             "secret.github_fine_grained_pat",
@@ -87,7 +100,13 @@ pub fn scan(text: &str) -> Vec<Finding> {
     let fences = fenced_ranges(text);
 
     for rule in rules() {
+        if findings.len() >= MAX_FINDINGS {
+            break;
+        }
         for m in rule.re.find_iter(text) {
+            if findings.len() >= MAX_FINDINGS {
+                break;
+            }
             let matched = m.as_str();
 
             // OpenAI rule would also catch sk-ant-... — let the Anthropic rule own those.
@@ -133,6 +152,9 @@ pub fn scan(text: &str) -> Vec<Finding> {
     // Only high-entropy long tokens qualify, so dictionary text never trips it.
     if let Some(re) = generic_token_re() {
         for m in re.find_iter(text) {
+            if findings.len() >= MAX_FINDINGS {
+                break;
+            }
             let matched = m.as_str();
             if is_placeholder(matched) || !passes_entropy_gate(matched) {
                 continue;
@@ -157,7 +179,11 @@ pub fn scan(text: &str) -> Vec<Finding> {
 
 /// Push a finding unless an existing one already covers an overlapping span
 /// (so the generic rule does not double-report what a literal rule caught).
+/// Enforces MAX_FINDINGS as the final backstop for every caller.
 fn push_unique(findings: &mut Vec<Finding>, f: Finding) {
+    if findings.len() >= MAX_FINDINGS {
+        return;
+    }
     if let Some((s, e)) = f.span {
         let overlaps = findings.iter().any(|g| match g.span {
             Some((gs, ge)) => s < ge && gs < e,
@@ -440,6 +466,17 @@ mod tests {
             "real secret inside fence must still be flagged, got {:?}",
             f
         );
+    }
+
+    #[test]
+    fn findings_are_capped_per_artifact() {
+        // Ten distinct AWS-shaped keys on separate lines: the report stops at the cap.
+        let mut doc = String::new();
+        for i in 0..10 {
+            doc.push_str(&format!("key_{i} = AKIA{:016}\n", i * 7 + 1));
+        }
+        let f = scan(&doc);
+        assert_eq!(f.len(), MAX_FINDINGS, "got {:?}", f.len());
     }
 
     #[test]

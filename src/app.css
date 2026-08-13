@@ -37,7 +37,7 @@
   --num: 'tnum' 1, 'lnum' 1;   /* tabular + lining numerals wherever data appears */
 
   /* ── SURFACES — warm graphite, very low chroma, never blue (hue ~90) ──────── */
-  --paper-0:      oklch(12.5% 0.006 90);   /* #070605  deepest canvas            */
+  --paper-0:      oklch(12.5% 0.006 90);   /* #070605  reserved: future modal scrim / light-theme depth (§16.2) */
   --paper-1:      oklch(16.5% 0.006 90);   /* #0f0e0b  app body / base panel     */
   --paper-2:      oklch(20.5% 0.007 90);   /* #181714  cards, ledger rows        */
   --paper-3:      oklch(25.0% 0.008 92);   /* #23221d  raised panel / popover / menu */
@@ -55,9 +55,9 @@
   --accent-wash:   oklch(30.0% 0.060 274);  /* #252b4c  subtle fill behind brand chips */
   --ring:          oklch(72.0% 0.140 274);  /* #8a9cfc  focus ring (7.58:1 vs paper-1, instant) */
 
-  /* ── BRAND GOLD / BRASS — Pro / premium / seal ONLY (never in verdict column) ─ */
-  --gold:       oklch(80.0% 0.110 85);   /* #deb866  lock, PRO pill, wordmark mark (10.25:1 on paper-1) */
-  --gold-wash:  oklch(34.0% 0.050 80);   /* #463518  gold chip fill              */
+  /* ── BRAND BRASS — seal and caution evidence only (never verdict semantics) ─ */
+  --gold:       oklch(80.0% 0.110 85);
+  --gold-wash:  oklch(34.0% 0.050 80);
 
   /* ── VERDICTS — a reading is red / amber / green / neutral ────────────────── */
   /* RED — danger / fail (hue 25). Data-model VerdictLevel key: "red". */
@@ -112,14 +112,14 @@
   /* ── ELEVATION — layered hairlines + minimal shadow, never heavy blur ─────── */
   --shadow-1: 0 1px 0 0 oklch(0% 0 0 / 0.30);                              /* hairline lift (cards) */
   --shadow-2: 0 1px 0 0 oklch(0% 0 0 / 0.35), 0 4px 12px -4px oklch(0% 0 0 / 0.45); /* popover / menu */
-  --shadow-3: 0 1px 0 0 oklch(0% 0 0 / 0.40), 0 8px 24px -6px oklch(0% 0 0 / 0.55); /* modal / overlay */
+  --shadow-3: 0 1px 0 0 oklch(0% 0 0 / 0.40), 0 8px 24px -6px oklch(0% 0 0 / 0.55); /* reserved: future modal / overlay scrim depth (§16.2) */
 
   /* ── MOTION — fast, purposeful, transform/opacity only ────────────────────── */
   --dur-1: 80ms;   /* state flips: hover, dot, tick */
   --dur-2: 140ms;  /* default UI transition         */
   --dur-3: 220ms;  /* panel/overlay entrance        */
   --ease-standard: cubic-bezier(0.2, 0, 0, 1);     /* enter / settle      */
-  --ease-exit:     cubic-bezier(0.4, 0, 1, 1);     /* leave               */
+  --ease-exit:     cubic-bezier(0.4, 0, 1, 1);     /* reserved: exit easing lives in the +page crossfade as svelte cubicIn (§16.2) */
   --ease-snap:     cubic-bezier(0.3, 0, 0.1, 1);   /* instrument tick     */
 
   /* ── LAYOUT ───────────────────────────────────────────────────────────────── */
@@ -166,6 +166,7 @@ html, body {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0.01ms !important;   /* zero the §12.4 stagger delay so .settle never holds invisible */
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
@@ -228,7 +229,6 @@ html, body {
   transition: border-color var(--dur-2) var(--ease-standard);
 }
 .card:hover           { border-color: var(--line-strong); }   /* firm border, no lift */
-.card.is-selected     { border-color: var(--line-strong); }   /* registration marks added by view */
 
 /* ── §6.1  Button (primary / ghost / danger) ──────────────────────────────────
    --r-2 rect (NO pill radius), Space Grotesk --text-label weight 540, padding
@@ -366,13 +366,14 @@ html, body {
   outline-offset: 2px;
 }
 
-/* ── §5.5 + §6.6  Tab (pillar nav) ────────────────────────────────────────────
-   --text-label Space Grotesk, --muted at rest, --ink active. The active tab
-   carries the index-tab bracket: a 2px --accent stroke on its leading edge via a
-   ::before pseudo-element, NOT a filled background. The bracket animates with
-   transform over --dur-2 --ease-standard. */
+/* ── §5.5 + §6.6 + §12.2  Tab (pillar nav) ────────────────────────────────────
+   --text-label Space Grotesk, --muted at rest, --ink active. The active tab's
+   index-tab bracket is NO LONGER a per-tab ::before: §12.2 requires ONE element
+   that slides between tabs via transform (a destroyed-and-recreated pseudo-element
+   cannot animate, which was the shipped defect). That single .tab-indicator lives
+   in TabBar.svelte, drawn as strokes (border-left + border-top) and translateX'd to
+   the active tab's leading edge over --dur-2 --ease-standard. */
 .tab {
-  position: relative;
   display: inline-flex; align-items: center;
   font-family: var(--font-ui);
   font-size: var(--text-label);
@@ -387,13 +388,6 @@ html, body {
 }
 .tab:not(.tab--active):hover { color: var(--ink); }   /* hover firms text, no indicator */
 .tab--active { color: var(--ink); }
-.tab--active::before {                                 /* index-tab bracket, leading edge */
-  content: ''; position: absolute; left: 0; top: 50%;
-  width: 2px; height: 60%;
-  transform: translateY(-50%);
-  background: var(--accent);                           /* stroke, never a filled pill */
-  transition: transform var(--dur-2) var(--ease-standard);
-}
 .tab:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 
 /* ── §5.5  Bracket corner-registration helper (cheap version) ──────────────────
@@ -429,3 +423,80 @@ html, body {
 [data-agent='goose']                { background: var(--agent-goose); }
 [data-agent='amp']                  { background: var(--agent-amp); }
 [data-agent='factory-droid']        { background: var(--agent-factory-droid); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   v2 SHARED UTILITIES  (§12 motion · §13 icons · §14 states · §16 single-source)
+   Single-source per §16.1: every consumer imports these exact class names; a
+   second hand-rolled copy is a defect however faithful. Token-only, no raw hex.
+   ════════════════════════════════════════════════════════════════════════════ */
+
+/* ── §16.1  Kicker (eyebrow label) — ONE definition ───────────────────────────
+   The section eyebrow: --text-label, tracking 0.04em, --faint, uppercase. Both
+   OBSERVE and PRECISION rendered this with drifting color/tracking before. */
+.kicker {
+  font-family: var(--font-ui);
+  font-size: var(--text-label);
+  line-height: var(--lh-label);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ── §6.1 + §12.5  Loading tick — ONE shared @keyframes (component copies = defect)
+   A single stroke bracket glyph (Icon name="tick-bracket") pulsing on opacity only,
+   --ease-snap. The global reduced-motion block neutralizes it (iteration 1, ~0 dur). */
+.tick {
+  display: inline-flex;
+  color: currentColor;
+  animation: tick-pulse var(--dur-2) var(--ease-snap) infinite alternate;
+}
+@keyframes tick-pulse {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+/* ── §14.1  Inline error banner (additive, never destructive) ──────────────────
+   A --paper-2 strip with a 2px --red leading edge-rule; the view keeps its last-good
+   rows and mounts this above them. role (alert) is set by the view, not the class. */
+.banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-snug);
+  padding: var(--space-snug) var(--space-base);
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+.banner-red { border-left: 2px solid var(--red); }     /* 2px --red leading edge-rule */
+
+/* ── §14.2  Skeleton rows (NO shimmer, NO pulse) ──────────────────────────────
+   First loads render six .skel-row at the real --lh row pitch; the ruling and pitch
+   already say "a table is coming." Two --paper-3 bars (30% + 15%) at 0.6 opacity. */
+.skel-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-base);
+  height: var(--lh);
+  border-bottom: 1px solid var(--line);
+}
+.skel-bar {
+  height: var(--space-snug);
+  background: var(--paper-3);
+  border-radius: var(--r-1);
+  opacity: 0.6;
+}
+.skel-row > .skel-bar:first-child  { width: 30%; }
+.skel-row > .skel-bar:nth-child(2) { width: 15%; }
+
+/* ── §12.4  Settle entrance (the scan stagger) ────────────────────────────────
+   opacity 0->1 + translateY(-4px)->0 over --dur-2 --ease-standard. The consumer sets
+   --stagger-i from the each-index (capped at 10) for the 28ms-per-item stagger; the
+   global reduced-motion block zeroes both the duration and the delay. */
+@keyframes settle {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.settle {
+  animation: settle var(--dur-2) var(--ease-standard) both;
+  animation-delay: calc(var(--stagger-i, 0) * 28ms);
+}

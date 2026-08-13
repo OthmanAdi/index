@@ -4,6 +4,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use super::policy::PolicyState;
 use super::provenance::Provenance;
 use super::security::SecurityVerdict;
 
@@ -72,4 +73,7 @@ pub struct Artifact {
     /// Where this artifact came from (repo, marketplace, author). None until detected.
     #[serde(default)]
     pub provenance: Option<Provenance>,
+    /// Team-policy decision for this artifact. None until the policy engine runs.
+    #[serde(default)]
+    pub policy_state: Option<PolicyState>,
 }

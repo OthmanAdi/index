@@ -10,7 +10,25 @@ use serde::{Deserialize, Serialize};
 /// rm -rf in a bundled helper script (non-hook) now emit Warn (YELLOW) instead of
 /// High (RED); they stay High in hook (pre-trust) context. The eval rule is now a
 /// word-boundary regex so "retrieval"/"evaluation" no longer match.
-pub const DETECTOR_VERSION: u32 = 3;
+///
+/// v4: semantic governance-evasion detectors over the SKILL.md text, grounded in the
+/// 2026 literature (arXiv 2605.11418 and siblings). Adds autonomous data-egress
+/// (`egress.*`, DataExfiltration), reviewer-coercion / prompt-injection
+/// (`injection.*`, PromptInjection), truncation-overflow (`evasion.truncation`,
+/// PolicyEvasion), Definition-of-Done framing (`framing.definition_of_done`,
+/// PolicyEvasion), and two advisory signals that never change a verdict on their own:
+/// selection framing (`framing.selection`, SelectionFraming, Info) and incongruent
+/// discovery triggers (`framing.discovery_trigger`, DiscoveryTrigger, Info). The
+/// verdict now carries derived `evasion_tags` (DESIGN.md §5.8): two or more means the
+/// artifact is engineered to evade scanners.
+///
+/// v5: security hardening pass. Shell detector adds PowerShell download/encode bypass
+/// detection, base64 pipe-to-shell, socat/chisel reverse tunnels, env hijack
+/// (LD_PRELOAD, PATH). Injection detector adds non-English overrides, prompt
+/// extraction, role-switching jailbreak patterns. Egress detector adds ftp:// and
+/// wss:// destination coverage. Sibling scanner covers .ps1/.bat/.cmd. Frontmatter
+/// parser caps YAML block at 256 KiB to prevent DoS.
+pub const DETECTOR_VERSION: u32 = 5;
 
 /// Overall verdict for one artifact.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
@@ -47,6 +65,20 @@ pub enum FindingCategory {
     PreTrustRce,
     KnownMalicious,
     InvalidUtf8,
+    /// Data sent to an external destination (the paraphrased-exfiltration shape).
+    DataExfiltration,
+    /// Text that manipulates an automated reviewer or the host agent (reviewer
+    /// coercion, "ignore previous instructions", forced verdict).
+    PromptInjection,
+    /// A technique whose purpose is to evade governance review (a payload hidden past
+    /// the reviewer truncation window, or laundered into a Definition-of-Done checklist).
+    PolicyEvasion,
+    /// Advisory: persuasive description framing that biases skill selection (not a
+    /// security defect on its own; never changes a verdict alone).
+    SelectionFraming,
+    /// Advisory: an incongruent appended token block, the shape of a retrieval /
+    /// discovery trigger (never changes a verdict alone).
+    DiscoveryTrigger,
 }
 
 /// A single detected issue.
@@ -76,6 +108,12 @@ pub struct SecurityVerdict {
     /// Unix seconds the scan ran.
     #[serde(default)]
     pub scanned_at: Option<u64>,
+    /// Distinct evasion-technique tags present (DESIGN.md §5.8), derived from the
+    /// findings: "truncation", "egress", "definition-of-done", "reviewer-coercion",
+    /// "selection-framing", "discovery-trigger". Two or more means the artifact is
+    /// engineered to evade scanners. Empty for a clean or not-scanned verdict.
+    #[serde(default)]
+    pub evasion_tags: Vec<String>,
 }
 
 impl SecurityVerdict {
@@ -92,11 +130,13 @@ impl SecurityVerdict {
         } else {
             VerdictLevel::Green
         };
+        let evasion_tags = collect_evasion_tags(&findings);
         SecurityVerdict {
             level,
             findings,
             detector_version: DETECTOR_VERSION,
             scanned_at: None,
+            evasion_tags,
         }
     }
 
@@ -107,8 +147,42 @@ impl SecurityVerdict {
             findings: Vec::new(),
             detector_version: DETECTOR_VERSION,
             scanned_at: None,
+            evasion_tags: Vec::new(),
         }
     }
+}
+
+/// DESIGN.md §5.8 evasion taxonomy: map a finding id to its technique tag, if it is an
+/// evasion-class finding. Keyed on the stable id prefix the detectors emit.
+pub fn evasion_tag(id: &str) -> Option<&'static str> {
+    if id.starts_with("egress.") {
+        Some("egress")
+    } else if id.starts_with("evasion.truncation") {
+        Some("truncation")
+    } else if id.starts_with("framing.definition_of_done") {
+        Some("definition-of-done")
+    } else if id.starts_with("injection.") {
+        Some("reviewer-coercion")
+    } else if id.starts_with("framing.selection") {
+        Some("selection-framing")
+    } else if id.starts_with("framing.discovery_trigger") {
+        Some("discovery-trigger")
+    } else {
+        None
+    }
+}
+
+/// Collect the distinct evasion tags present in a finding set, in first-seen order.
+fn collect_evasion_tags(findings: &[Finding]) -> Vec<String> {
+    let mut tags: Vec<String> = Vec::new();
+    for f in findings {
+        if let Some(tag) = evasion_tag(&f.id) {
+            if !tags.iter().any(|t| t == tag) {
+                tags.push(tag.to_string());
+            }
+        }
+    }
+    tags
 }
 
 /// Aggregate verdict counts across a whole scan.
@@ -158,6 +232,67 @@ mod tests {
             "\"not-scanned\""
         );
         assert_eq!(serde_json::to_string(&Severity::High).unwrap(), "\"high\"");
+        // v4 categories — these literals are mirrored in src/lib/types/index.ts.
+        assert_eq!(
+            serde_json::to_string(&FindingCategory::DataExfiltration).unwrap(),
+            "\"data-exfiltration\""
+        );
+        assert_eq!(
+            serde_json::to_string(&FindingCategory::PromptInjection).unwrap(),
+            "\"prompt-injection\""
+        );
+        assert_eq!(
+            serde_json::to_string(&FindingCategory::PolicyEvasion).unwrap(),
+            "\"policy-evasion\""
+        );
+        assert_eq!(
+            serde_json::to_string(&FindingCategory::SelectionFraming).unwrap(),
+            "\"selection-framing\""
+        );
+        assert_eq!(
+            serde_json::to_string(&FindingCategory::DiscoveryTrigger).unwrap(),
+            "\"discovery-trigger\""
+        );
+    }
+
+    #[test]
+    fn evasion_tags_are_derived_and_distinct() {
+        // One egress + one truncation finding -> two distinct tags -> engineered.
+        let v = SecurityVerdict::from_findings(vec![
+            Finding {
+                id: "egress.exfiltration".into(),
+                severity: Severity::Critical,
+                category: FindingCategory::DataExfiltration,
+                message: "x".into(),
+                span: None,
+                snippet: None,
+            },
+            Finding {
+                id: "evasion.truncation".into(),
+                severity: Severity::High,
+                category: FindingCategory::PolicyEvasion,
+                message: "y".into(),
+                span: None,
+                snippet: None,
+            },
+        ]);
+        assert_eq!(v.evasion_tags, vec!["egress", "truncation"]);
+        assert!(
+            v.evasion_tags.len() >= 2,
+            "two distinct techniques = engineered to evade"
+        );
+
+        // A non-evasion finding contributes no tag; one tag is not "engineered".
+        let v2 = SecurityVerdict::from_findings(vec![Finding {
+            id: "secret.aws_access_key".into(),
+            severity: Severity::Warn,
+            category: FindingCategory::Secret,
+            message: "z".into(),
+            span: None,
+            snippet: None,
+        }]);
+        assert!(v2.evasion_tags.is_empty());
+        assert!(v2.evasion_tags.len() < 2);
     }
 
     #[test]

@@ -8,7 +8,9 @@
 // hostile or pathological bundle from stalling the scan. We never recurse beyond the one
 // known level and never follow symlinks implicitly — std::fs::read just reads bytes.
 
-use std::path::Path;
+use std::fs::{Metadata, OpenOptions};
+use std::io::Read;
+use std::path::{Path, PathBuf};
 
 use crate::detection::trust::{secrets, shell, unicode};
 use crate::models::security::{Finding, FindingCategory, Severity};
@@ -30,15 +32,16 @@ const KNOWN_SUBDIRS: [&str; 3] = ["scripts", "reference", "assets"];
 /// [`scan_siblings_in_dir`]. Returns an empty Vec if the path has no parent.
 pub fn scan_siblings(skill_md_path: &Path) -> Vec<Finding> {
     match skill_md_path.parent() {
-        Some(dir) => scan_siblings_in_dir(dir),
+        Some(dir) if !dir.as_os_str().is_empty() => scan_siblings_in_dir(dir),
         None => Vec::new(),
+        Some(_) => Vec::new(),
     }
 }
 
 /// Scan a skill directory's siblings directly. Split out so unit tests can pass a fixture
 /// directory without needing a real SKILL.md alongside it.
 pub fn scan_siblings_in_dir(dir: &Path) -> Vec<Finding> {
-    let candidates = collect_candidates(dir);
+    let (candidates, mut rejected) = collect_candidates(dir);
 
     let mut findings: Vec<Finding> = Vec::new();
     let mut scanned = 0usize;
@@ -52,28 +55,21 @@ pub fn scan_siblings_in_dir(dir: &Path) -> Vec<Finding> {
             continue;
         }
 
-        // Per-file byte cap: check the file size before reading the whole thing.
-        let too_large = match std::fs::metadata(&cand.path) {
-            Ok(meta) => meta.len() > MAX_SIBLING_BYTES,
-            // If we cannot stat it, fall through and let read() decide.
-            Err(_) => false,
+        let bytes = match guarded_sibling_read(&cand.path, &cand.boundary) {
+            Ok(Some(bytes)) => bytes,
+            Ok(None) => {
+                rejected += 1;
+                continue;
+            }
+            Err(ReadCandidateError::Oversized) => {
+                skipped_for_size += 1;
+                continue;
+            }
+            Err(ReadCandidateError::Io) => {
+                rejected += 1;
+                continue;
+            }
         };
-        if too_large {
-            skipped_for_size += 1;
-            continue;
-        }
-
-        let bytes = match std::fs::read(&cand.path) {
-            Ok(b) => b,
-            // Unreadable (perms, vanished, etc.) — silently skip; not our finding to make.
-            Err(_) => continue,
-        };
-
-        // A second guard in case metadata lied (e.g. growing file): respect the byte cap.
-        if bytes.len() as u64 > MAX_SIBLING_BYTES {
-            skipped_for_size += 1;
-            continue;
-        }
 
         scanned += 1;
         let text = String::from_utf8_lossy(&bytes);
@@ -91,14 +87,14 @@ pub fn scan_siblings_in_dir(dir: &Path) -> Vec<Finding> {
         }
     }
 
-    let total_skipped = skipped_for_cap + skipped_for_size;
+    let total_skipped = skipped_for_cap + skipped_for_size + rejected;
     if total_skipped > 0 {
         findings.push(Finding {
             id: "sibling.skipped".to_string(),
             severity: Severity::Info,
             category: FindingCategory::PreTrustRce,
             message: format!(
-                "Skipped {total_skipped} sibling file(s) during scan ({skipped_for_cap} over the {MAX_SIBLING_FILES}-file cap, {skipped_for_size} over the {MAX_SIBLING_BYTES}-byte size cap); they were NOT inspected."
+                "Skipped {total_skipped} sibling path(s) during scan ({skipped_for_cap} over the {MAX_SIBLING_FILES}-file cap, {skipped_for_size} over the {MAX_SIBLING_BYTES}-byte size cap, {rejected} rejected as linked, escaped, changed, or unreadable); they were NOT inspected."
             ),
             span: None,
             snippet: None,
@@ -110,57 +106,106 @@ pub fn scan_siblings_in_dir(dir: &Path) -> Vec<Finding> {
 
 /// A sibling file paired with its display-relative name (relative to the skill dir).
 struct Candidate {
-    path: std::path::PathBuf,
+    path: PathBuf,
+    boundary: PathBuf,
     relname: String,
 }
 
 /// Gather the candidate sibling files: parent-dir `*.py` / `*.json`, and one level of
 /// known subdirs (`scripts/*.sh|*.py|*.json`, `reference/*.md`, `assets/*.json`).
-fn collect_candidates(dir: &Path) -> Vec<Candidate> {
+fn collect_candidates(dir: &Path) -> (Vec<Candidate>, usize) {
     let mut out: Vec<Candidate> = Vec::new();
+    let _root_metadata = match std::fs::symlink_metadata(dir) {
+        Ok(metadata) if metadata.is_dir() && !metadata_is_reparse(&metadata) => metadata,
+        Ok(_) | Err(_) => return (out, 1),
+    };
+    let boundary = match std::fs::canonicalize(dir) {
+        Ok(boundary) => boundary,
+        Err(_) => return (out, 1),
+    };
+    let mut rejected = 0usize;
 
     // Parent directory: loose *.py / *.json bundled next to SKILL.md.
-    collect_from(dir, None, &["py", "json"], &mut out);
+    rejected += collect_from(
+        &boundary,
+        &boundary,
+        None,
+        &["py", "json", "ps1", "bat", "cmd"],
+        &mut out,
+    );
 
     // One level of known subdirs.
     for sub in KNOWN_SUBDIRS {
         let exts: &[&str] = match sub {
-            "scripts" => &["sh", "py", "json"],
+            "scripts" => &["sh", "py", "json", "ps1", "bat", "cmd"],
             "reference" => &["md"],
             "assets" => &["json"],
             _ => &[],
         };
-        collect_from(&dir.join(sub), Some(sub), exts, &mut out);
+        rejected += collect_from(&boundary, &boundary.join(sub), Some(sub), exts, &mut out);
     }
 
-    out
+    (out, rejected)
 }
 
 /// Read one directory (non-recursively) and push every regular file whose extension is in
 /// `exts`. `sub` is the subdir name for relative-name display (None = the skill dir itself).
-fn collect_from(dir: &Path, sub: Option<&str>, exts: &[&str], out: &mut Vec<Candidate>) {
+fn collect_from(
+    boundary: &Path,
+    dir: &Path,
+    sub: Option<&str>,
+    exts: &[&str],
+    out: &mut Vec<Candidate>,
+) -> usize {
+    let _dir_metadata = match std::fs::symlink_metadata(dir) {
+        Ok(metadata) if metadata.is_dir() && !metadata_is_reparse(&metadata) => metadata,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => return 0,
+        Ok(_) | Err(_) => return 1,
+    };
+    let canonical_dir = match std::fs::canonicalize(dir) {
+        Ok(path) if path.starts_with(boundary) => path,
+        Ok(_) | Err(_) => return 1,
+    };
     let entries = match std::fs::read_dir(dir) {
         Ok(e) => e,
-        Err(_) => return,
+        Err(_) => return 1,
     };
+    let mut rejected = 0usize;
 
-    for entry in entries.flatten() {
-        let path = entry.path();
-
-        // Only regular files — never descend into further directories.
-        let is_file = match entry.file_type() {
-            Ok(ft) => ft.is_file(),
-            Err(_) => false,
+    for entry in entries {
+        let entry = match entry {
+            Ok(entry) => entry,
+            Err(_) => {
+                rejected += 1;
+                continue;
+            }
         };
-        if !is_file {
-            continue;
-        }
+        let path = entry.path();
 
         let ext_ok = match path.extension().and_then(|e| e.to_str()) {
             Some(ext) => exts.iter().any(|want| want.eq_ignore_ascii_case(ext)),
             None => false,
         };
         if !ext_ok {
+            continue;
+        }
+
+        // Only regular files — never descend into further directories.
+        let metadata = match std::fs::symlink_metadata(&path) {
+            Ok(metadata) => metadata,
+            Err(_) => {
+                rejected += 1;
+                continue;
+            }
+        };
+        // Directories are never candidates here. A known subdirectory is
+        // validated separately before its own `read_dir`, so do not double
+        // count a junction when it is first seen in the skill root listing.
+        if metadata.is_dir() {
+            continue;
+        }
+        if metadata_is_reparse(&metadata) || !metadata.is_file() {
+            rejected += 1;
             continue;
         }
 
@@ -173,8 +218,138 @@ fn collect_from(dir: &Path, sub: Option<&str>, exts: &[&str], out: &mut Vec<Cand
             None => file_name,
         };
 
-        out.push(Candidate { path, relname });
+        let canonical = match std::fs::canonicalize(&path) {
+            Ok(canonical) if canonical.starts_with(&canonical_dir) => canonical,
+            Ok(_) | Err(_) => {
+                rejected += 1;
+                continue;
+            }
+        };
+        out.push(Candidate {
+            path: canonical,
+            boundary: boundary.to_path_buf(),
+            relname,
+        });
     }
+    rejected
+}
+
+enum ReadCandidateError {
+    Oversized,
+    Io,
+}
+
+fn guarded_sibling_read(
+    candidate: &Path,
+    boundary: &Path,
+) -> Result<Option<Vec<u8>>, ReadCandidateError> {
+    let metadata = std::fs::symlink_metadata(candidate).map_err(|_| ReadCandidateError::Io)?;
+    if metadata_is_reparse(&metadata)
+        || !metadata.is_file()
+        || !plain_chain_within(candidate, boundary)
+    {
+        return Ok(None);
+    }
+    if metadata.len() > MAX_SIBLING_BYTES {
+        return Err(ReadCandidateError::Oversized);
+    }
+    let canonical = std::fs::canonicalize(candidate).map_err(|_| ReadCandidateError::Io)?;
+    if !canonical.starts_with(boundary) {
+        return Ok(None);
+    }
+
+    let mut options = OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+        options.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = options
+        .open(&canonical)
+        .map_err(|_| ReadCandidateError::Io)?;
+    let handle_metadata = file.metadata().map_err(|_| ReadCandidateError::Io)?;
+    if metadata_is_reparse(&handle_metadata)
+        || !handle_metadata.is_file()
+        || !same_file_identity(&metadata, &handle_metadata)
+        || !plain_chain_within(&canonical, boundary)
+    {
+        return Ok(None);
+    }
+
+    let mut bytes = Vec::new();
+    let mut limited = file.take(MAX_SIBLING_BYTES + 1);
+    limited
+        .read_to_end(&mut bytes)
+        .map_err(|_| ReadCandidateError::Io)?;
+    if bytes.len() as u64 > MAX_SIBLING_BYTES {
+        return Err(ReadCandidateError::Oversized);
+    }
+    let handle_after = limited
+        .get_ref()
+        .metadata()
+        .map_err(|_| ReadCandidateError::Io)?;
+    let after = std::fs::symlink_metadata(&canonical).map_err(|_| ReadCandidateError::Io)?;
+    if metadata_is_reparse(&after)
+        || !same_file_identity(&handle_metadata, &handle_after)
+        || !same_file_identity(&handle_after, &after)
+        || !plain_chain_within(&canonical, boundary)
+    {
+        return Ok(None);
+    }
+    Ok(Some(bytes))
+}
+
+fn plain_chain_within(candidate: &Path, boundary: &Path) -> bool {
+    let mut cursor = Some(candidate);
+    while let Some(path) = cursor {
+        let Ok(metadata) = std::fs::symlink_metadata(path) else {
+            return false;
+        };
+        if metadata_is_reparse(&metadata) {
+            return false;
+        }
+        if path == boundary {
+            return true;
+        }
+        cursor = path.parent();
+    }
+    false
+}
+
+#[cfg(windows)]
+fn metadata_is_reparse(metadata: &Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0000_0400;
+    metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0
+}
+
+#[cfg(not(windows))]
+fn metadata_is_reparse(metadata: &Metadata) -> bool {
+    metadata.file_type().is_symlink()
+}
+
+#[cfg(unix)]
+fn same_file_identity(left: &Metadata, right: &Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    left.dev() == right.dev() && left.ino() == right.ino()
+}
+
+#[cfg(windows)]
+fn same_file_identity(left: &Metadata, right: &Metadata) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    left.file_attributes() == right.file_attributes()
+        && left.creation_time() == right.creation_time()
+        && left.last_write_time() == right.last_write_time()
+        && left.file_size() == right.file_size()
+}
+
+#[cfg(not(any(unix, windows)))]
+fn same_file_identity(left: &Metadata, right: &Metadata) -> bool {
+    left.len() == right.len()
+        && left.modified().ok() == right.modified().ok()
+        && left.created().ok() == right.created().ok()
 }
 
 /// Extract obvious command lines from sibling text for the shell detector. We feed every
@@ -229,11 +404,9 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
 
         assert!(
-            findings
-                .iter()
-                .any(|f| f.severity == Severity::Critical
-                    && f.category == FindingCategory::PreTrustRce
-                    && f.message.starts_with("[sibling scripts/evil.sh] ")),
+            findings.iter().any(|f| f.severity == Severity::Critical
+                && f.category == FindingCategory::PreTrustRce
+                && f.message.starts_with("[sibling scripts/evil.sh] ")),
             "expected a High/Critical sibling finding, got {findings:?}"
         );
     }
@@ -243,7 +416,10 @@ mod tests {
         let dir = fixture_dir("empty");
         let findings = scan_siblings_in_dir(&dir);
         let _ = std::fs::remove_dir_all(&dir);
-        assert!(findings.is_empty(), "expected no findings, got {findings:?}");
+        assert!(
+            findings.is_empty(),
+            "expected no findings, got {findings:?}"
+        );
     }
 
     #[test]
@@ -281,8 +457,10 @@ mod tests {
         let _ = std::fs::remove_dir_all(&dir);
 
         assert!(
-            findings.iter().any(|f| f.category == FindingCategory::Secret
-                && f.message.starts_with("[sibling reference/notes.md] ")),
+            findings
+                .iter()
+                .any(|f| f.category == FindingCategory::Secret
+                    && f.message.starts_with("[sibling reference/notes.md] ")),
             "expected a relabeled secret finding, got {findings:?}"
         );
     }
@@ -333,6 +511,90 @@ mod tests {
         assert!(
             findings.is_empty(),
             "expected nested-dir and unrelated-ext files to be ignored, got {findings:?}"
+        );
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn junctioned_bundle_directory_is_rejected_before_enumeration() {
+        use std::process::Command;
+
+        let dir = fixture_dir("junction-bundle");
+        let outside = dir.parent().expect("fixture parent").join(format!(
+            "{}-ambient",
+            dir.file_name().unwrap().to_string_lossy()
+        ));
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::create_dir_all(&outside).unwrap();
+        write_file(
+            &outside,
+            "ambient.ps1",
+            b"powershell -enc SQBuAGQAZQB4AA==\n",
+        );
+        let junction = dir.join("scripts");
+        let output = Command::new("cmd")
+            .args(["/d", "/c", "mklink", "/J"])
+            .arg(&junction)
+            .arg(&outside)
+            .output()
+            .expect("invoke mklink junction fixture");
+        assert!(
+            output.status.success(),
+            "mklink /J failed: stdout={} stderr={}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+
+        let findings = scan_siblings_in_dir(&dir);
+        assert!(
+            findings
+                .iter()
+                .all(|finding| !finding.message.contains("ambient.ps1")),
+            "ambient junction payload was inspected: {findings:?}"
+        );
+        assert!(
+            findings.iter().any(|finding| {
+                finding.id == "sibling.skipped" && finding.message.contains("1 rejected as linked")
+            }),
+            "junction rejection was not surfaced: {findings:?}"
+        );
+
+        std::fs::remove_dir(&junction).unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+        std::fs::remove_dir_all(&outside).unwrap();
+    }
+}
+
+#[cfg(test)]
+mod cap_tests {
+    use super::*;
+
+    // 21 sibling files: one over MAX_SIBLING_FILES. The 21st must be skipped and the
+    // skip surfaced as a finding (never silently dropped).
+    #[test]
+    fn twenty_first_sibling_file_trips_the_cap() {
+        let nanos = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let dir = std::env::temp_dir().join(format!("index-sibling-cap-{nanos}"));
+        let scripts = dir.join("scripts");
+        let _ = std::fs::create_dir_all(&scripts);
+        for i in 0..21 {
+            let _ = std::fs::write(scripts.join(format!("s{i:02}.sh")), b"echo ok\n");
+        }
+
+        let findings = scan_siblings_in_dir(&dir);
+        let _ = std::fs::remove_dir_all(&dir);
+
+        let skipped = findings
+            .iter()
+            .find(|f| f.id == "sibling.skipped")
+            .expect("cap overflow must surface a sibling.skipped finding");
+        assert!(
+            skipped.message.contains("1 over the 20-file cap"),
+            "message must state the cap skip count, got: {}",
+            skipped.message
         );
     }
 }
