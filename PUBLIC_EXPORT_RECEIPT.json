@@ -2,7 +2,7 @@
   "schemaVersion": "index-public-export-receipt/v1",
   "sourceRepository": "https://github.com/OthmanAdi/index",
   "destinationRepository": "https://github.com/OthmanAdi/index",
-  "sourceCommit": "048c93681ad58fe9bc840ad92747407ed172b282",
+  "sourceCommit": "c70fdb8be86f27e8d1ab072ec5d100ec631695bc",
   "sourceDirty": false,
   "files": [
     {
@@ -92,8 +92,8 @@
     },
     {
       "path": "scripts/public-export/manifest.json",
-      "sizeBytes": 1256,
-      "sha256": "11e8633d41ef8c65b712ab6cb6f26ddb573f287e226bb27708eadc923d94f498"
+      "sizeBytes": 1243,
+      "sha256": "a89399d047c30a2f7b3d1760e46c2016fd905b1498a02ba20a80b1aeed83a35d"
     },
     {
       "path": "scripts/release/build-provenance.mjs",

@@ -24,7 +24,6 @@
     "scripts",
     "src",
     "src-tauri",
-    "tests",
     "website"
   ],
   "optionalIncludedRoots": [
